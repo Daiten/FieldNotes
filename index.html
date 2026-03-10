@@ -1,0 +1,1249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Field Notes — Your Knowledge Cabinet</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Mono:wght@300;400;500&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #1a1410;
+    --paper: #f5f0e8;
+    --paper-dark: #ede7d9;
+    --paper-darker: #e0d8c8;
+    --amber: #c8832a;
+    --amber-light: #f0a94a;
+    --amber-pale: #fdf3e1;
+    --teal: #2a7c7c;
+    --teal-light: #3aa0a0;
+    --red: #c0392b;
+    --shadow: rgba(26,20,16,0.15);
+    --shadow-deep: rgba(26,20,16,0.3);
+    --tag-colors: #2a7c7c, #c8832a, #7c2a6a, #2a5c7c, #6a7c2a, #7c4a2a;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Lora', Georgia, serif;
+    background: var(--paper);
+    color: var(--ink);
+    min-height: 100vh;
+    background-image: 
+      radial-gradient(ellipse at 20% 10%, rgba(200,131,42,0.07) 0%, transparent 50%),
+      radial-gradient(ellipse at 80% 90%, rgba(42,124,124,0.06) 0%, transparent 50%);
+  }
+
+  /* Subtle paper texture via repeating lines */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: repeating-linear-gradient(
+      0deg, transparent, transparent 27px, rgba(26,20,16,0.04) 28px
+    );
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ——— HEADER ——— */
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(245,240,232,0.93);
+    backdrop-filter: blur(8px);
+    border-bottom: 2px solid var(--ink);
+    padding: 0 2rem;
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    height: 64px;
+  }
+
+  .logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.5rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+    color: var(--ink);
+  }
+  .logo span {
+    color: var(--amber);
+    font-style: italic;
+  }
+
+  .header-nav {
+    display: flex;
+    gap: 0.25rem;
+    margin-left: auto;
+  }
+
+  .nav-btn {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 0.4rem 0.9rem;
+    border: 1.5px solid var(--ink);
+    background: transparent;
+    cursor: pointer;
+    color: var(--ink);
+    transition: all 0.15s;
+    border-radius: 2px;
+  }
+  .nav-btn:hover { background: var(--ink); color: var(--paper); }
+  .nav-btn.active { background: var(--ink); color: var(--paper); }
+  .nav-btn.flash-btn { border-color: var(--teal); color: var(--teal); }
+  .nav-btn.flash-btn:hover, .nav-btn.flash-btn.active { background: var(--teal); color: white; }
+  .nav-btn.export-btn { border-color: var(--amber); color: var(--amber); }
+  .nav-btn.export-btn:hover { background: var(--amber); color: white; }
+  .nav-btn.import-btn { border-color: var(--teal); color: var(--teal); }
+  .nav-btn.import-btn:hover { background: var(--teal); color: white; }
+
+  /* ——— TOAST ——— */
+  .toast {
+    position: fixed;
+    bottom: 2rem;
+    left: 50%;
+    transform: translateX(-50%) translateY(10px);
+    background: var(--ink);
+    color: var(--paper);
+    font-family: 'DM Mono', monospace;
+    font-size: 0.75rem;
+    padding: 0.6rem 1.4rem;
+    border-radius: 30px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s, transform 0.2s;
+    z-index: 999;
+    white-space: nowrap;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* ——— LAYOUT ——— */
+  .app-wrap {
+    position: relative;
+    z-index: 1;
+    max-width: 1300px;
+    margin: 0 auto;
+    padding: 2rem;
+    display: grid;
+    grid-template-columns: 260px 1fr;
+    gap: 2rem;
+    align-items: start;
+  }
+
+  /* ——— SIDEBAR ——— */
+  .sidebar {
+    position: sticky;
+    top: 80px;
+  }
+
+  .sidebar-section {
+    margin-bottom: 1.5rem;
+  }
+
+  .sidebar-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.62rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--amber);
+    margin-bottom: 0.6rem;
+    padding-bottom: 0.4rem;
+    border-bottom: 1px solid var(--paper-darker);
+  }
+
+  .search-box {
+    width: 100%;
+    padding: 0.6rem 0.8rem;
+    font-family: 'Lora', serif;
+    font-size: 0.85rem;
+    border: 1.5px solid var(--paper-darker);
+    background: white;
+    border-radius: 3px;
+    outline: none;
+    color: var(--ink);
+    transition: border-color 0.15s;
+  }
+  .search-box:focus { border-color: var(--amber); }
+  .search-box::placeholder { color: #a89880; font-style: italic; }
+
+  .tag-cloud {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+
+  .tag-pill {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.68rem;
+    padding: 0.2rem 0.55rem;
+    border-radius: 20px;
+    cursor: pointer;
+    border: 1.5px solid currentColor;
+    transition: all 0.15s;
+    white-space: nowrap;
+    opacity: 0.7;
+  }
+  .tag-pill:hover, .tag-pill.active { opacity: 1; }
+  .tag-pill.active { color: white !important; }
+
+  .stats {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.72rem;
+    color: #8a7860;
+    line-height: 1.8;
+  }
+  .stats b { color: var(--ink); }
+
+  .add-btn {
+    width: 100%;
+    padding: 0.75rem;
+    background: var(--ink);
+    color: var(--paper);
+    border: none;
+    font-family: 'Playfair Display', serif;
+    font-size: 1rem;
+    cursor: pointer;
+    border-radius: 3px;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+  }
+  .add-btn:hover { background: var(--amber); transform: translateY(-1px); box-shadow: 0 4px 12px var(--shadow-deep); }
+
+  /* ——— MAIN AREA ——— */
+  .main-area { min-height: 80vh; }
+
+  .view { display: none; }
+  .view.active { display: block; }
+
+  /* ——— NOTES GRID ——— */
+  .notes-grid {
+    columns: 2;
+    column-gap: 1.5rem;
+  }
+
+  @media (max-width: 900px) {
+    .app-wrap { grid-template-columns: 1fr; }
+    .sidebar { position: static; }
+    .notes-grid { columns: 1; }
+  }
+
+  /* ——— NOTE CARD ——— */
+  .note-card {
+    break-inside: avoid;
+    margin-bottom: 1.5rem;
+    background: white;
+    border: 1.5px solid var(--paper-darker);
+    border-radius: 4px;
+    padding: 1.25rem;
+    box-shadow: 2px 3px 0 var(--paper-darker);
+    position: relative;
+    transition: transform 0.2s, box-shadow 0.2s;
+    animation: cardIn 0.3s ease both;
+  }
+  @keyframes cardIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .note-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 3px 6px 0 var(--paper-darker), 0 8px 24px var(--shadow);
+  }
+
+  .card-corner {
+    position: absolute;
+    top: 0; right: 0;
+    width: 0; height: 0;
+    border-style: solid;
+    border-width: 0 28px 28px 0;
+    border-color: transparent var(--amber-pale) transparent transparent;
+  }
+
+  .card-image {
+    width: calc(100% + 2.5rem);
+    margin: -1.25rem -1.25rem 1rem;
+    border-radius: 3px 3px 0 0;
+    overflow: hidden;
+    max-height: 220px;
+  }
+  .card-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .card-content {
+    font-size: 0.92rem;
+    line-height: 1.7;
+    color: var(--ink);
+    margin-bottom: 0.85rem;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  .card-content:empty { display: none; }
+
+  .card-question {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.73rem;
+    color: var(--teal);
+    margin-bottom: 0.6rem;
+    padding: 0.4rem 0.6rem;
+    border-left: 3px solid var(--teal);
+    background: rgba(42,124,124,0.05);
+    border-radius: 0 3px 3px 0;
+  }
+  .card-question::before { content: '? '; font-weight: 500; }
+
+  .card-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .card-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .card-date {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.63rem;
+    color: #a89880;
+  }
+
+  .card-actions {
+    display: flex;
+    gap: 0.4rem;
+    opacity: 0;
+    transition: opacity 0.15s;
+  }
+  .note-card:hover .card-actions { opacity: 1; }
+
+  .card-act-btn {
+    font-size: 0.75rem;
+    padding: 0.2rem 0.5rem;
+    border: 1px solid var(--paper-darker);
+    background: transparent;
+    cursor: pointer;
+    border-radius: 2px;
+    color: #8a7860;
+    font-family: 'DM Mono', monospace;
+    transition: all 0.15s;
+  }
+  .card-act-btn:hover { border-color: var(--amber); color: var(--amber); }
+  .card-act-btn.del:hover { border-color: var(--red); color: var(--red); }
+
+  /* ——— MODAL ——— */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(26,20,16,0.6);
+    z-index: 200;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+  }
+  .modal-overlay.open { display: flex; }
+
+  .modal {
+    background: var(--paper);
+    border: 2px solid var(--ink);
+    border-radius: 4px;
+    padding: 2rem;
+    width: 100%;
+    max-width: 600px;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: 6px 6px 0 var(--ink);
+    animation: modalIn 0.25s ease;
+  }
+  @keyframes modalIn {
+    from { opacity: 0; transform: scale(0.96) translateY(10px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
+  }
+
+  .modal-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.4rem;
+    font-weight: 700;
+    margin-bottom: 1.5rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1.5px solid var(--paper-darker);
+  }
+
+  .field-group {
+    margin-bottom: 1.1rem;
+  }
+
+  .field-label {
+    display: block;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--amber);
+    margin-bottom: 0.35rem;
+  }
+
+  textarea, input[type="text"] {
+    width: 100%;
+    font-family: 'Lora', serif;
+    font-size: 0.9rem;
+    padding: 0.65rem 0.8rem;
+    border: 1.5px solid var(--paper-darker);
+    border-radius: 3px;
+    background: white;
+    color: var(--ink);
+    outline: none;
+    transition: border-color 0.15s;
+    resize: vertical;
+  }
+  textarea:focus, input[type="text"]:focus { border-color: var(--amber); }
+  textarea::placeholder, input[type="text"]::placeholder { color: #b0a090; font-style: italic; }
+
+  .tag-input-wrap {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    padding: 0.5rem;
+    border: 1.5px solid var(--paper-darker);
+    border-radius: 3px;
+    background: white;
+    min-height: 44px;
+    align-items: center;
+    cursor: text;
+    transition: border-color 0.15s;
+  }
+  .tag-input-wrap:focus-within { border-color: var(--amber); }
+
+  .tag-input-wrap input {
+    border: none;
+    padding: 0.1rem 0.2rem;
+    font-size: 0.85rem;
+    flex: 1;
+    min-width: 80px;
+    background: transparent;
+    outline: none;
+    font-family: 'DM Mono', monospace;
+  }
+
+  .tag-chip {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.68rem;
+    padding: 0.15rem 0.5rem;
+    border-radius: 20px;
+    color: white;
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+    white-space: nowrap;
+  }
+  .tag-chip .rm { cursor: pointer; opacity: 0.7; font-size: 0.75rem; line-height: 1; }
+  .tag-chip .rm:hover { opacity: 1; }
+
+  .image-upload-area {
+    border: 2px dashed var(--paper-darker);
+    border-radius: 3px;
+    padding: 1.5rem;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    background: white;
+    position: relative;
+  }
+  .image-upload-area:hover, .image-upload-area.drag { border-color: var(--amber); background: var(--amber-pale); }
+  .image-upload-area input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+  .image-upload-area p {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.72rem;
+    color: #a89880;
+    pointer-events: none;
+  }
+
+  .image-preview {
+    margin-top: 0.75rem;
+    position: relative;
+    display: inline-block;
+  }
+  .image-preview img { max-height: 180px; max-width: 100%; border-radius: 3px; border: 1.5px solid var(--paper-darker); }
+  .image-preview .rm-img {
+    position: absolute;
+    top: -8px; right: -8px;
+    width: 22px; height: 22px;
+    background: var(--red);
+    color: white;
+    border: none;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 0.75rem;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  .modal-actions {
+    display: flex;
+    gap: 0.75rem;
+    justify-content: flex-end;
+    margin-top: 1.5rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--paper-darker);
+  }
+
+  .btn-cancel {
+    padding: 0.6rem 1.2rem;
+    background: transparent;
+    border: 1.5px solid var(--paper-darker);
+    border-radius: 3px;
+    cursor: pointer;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.75rem;
+    color: #8a7860;
+    transition: all 0.15s;
+  }
+  .btn-cancel:hover { border-color: var(--ink); color: var(--ink); }
+
+  .btn-save {
+    padding: 0.6rem 1.4rem;
+    background: var(--ink);
+    color: var(--paper);
+    border: 1.5px solid var(--ink);
+    border-radius: 3px;
+    cursor: pointer;
+    font-family: 'Playfair Display', serif;
+    font-size: 0.95rem;
+    transition: all 0.15s;
+  }
+  .btn-save:hover { background: var(--amber); border-color: var(--amber); }
+
+  /* ——— EMPTY STATE ——— */
+  .empty-state {
+    text-align: center;
+    padding: 4rem 2rem;
+    color: #a89880;
+  }
+  .empty-state .big-icon { font-size: 3rem; margin-bottom: 1rem; opacity: 0.5; }
+  .empty-state p { font-style: italic; font-size: 1rem; }
+
+  /* ——— FLASHCARD VIEW ——— */
+  .flashcard-view {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 1rem 0;
+  }
+
+  .flashcard-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 2rem;
+  }
+
+  .flashcard-header h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.3rem;
+    font-weight: 700;
+  }
+
+  .deck-progress {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.75rem;
+    color: #8a7860;
+  }
+
+  .fc-progress-bar {
+    height: 3px;
+    background: var(--paper-darker);
+    border-radius: 3px;
+    margin-bottom: 2.5rem;
+    overflow: hidden;
+  }
+  .fc-progress-fill {
+    height: 100%;
+    background: var(--teal);
+    border-radius: 3px;
+    transition: width 0.4s ease;
+  }
+
+  .flashcard {
+    perspective: 1000px;
+    height: 340px;
+    cursor: pointer;
+    margin-bottom: 2rem;
+  }
+
+  .fc-inner {
+    width: 100%;
+    height: 100%;
+    transition: transform 0.55s cubic-bezier(0.4,0.2,0.2,1);
+    transform-style: preserve-3d;
+    position: relative;
+  }
+  .fc-inner.flipped { transform: rotateY(180deg); }
+
+  .fc-face {
+    position: absolute;
+    inset: 0;
+    backface-visibility: hidden;
+    border: 2px solid var(--ink);
+    border-radius: 6px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+    text-align: center;
+    box-shadow: 5px 5px 0 var(--ink);
+  }
+
+  .fc-front { background: var(--paper); }
+  .fc-back { background: var(--ink); color: var(--paper); transform: rotateY(180deg); }
+
+  .fc-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    opacity: 0.5;
+    margin-bottom: 1rem;
+  }
+
+  .fc-question {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.3rem;
+    font-style: italic;
+    line-height: 1.5;
+  }
+
+  .fc-answer {
+    font-family: 'Lora', serif;
+    font-size: 0.95rem;
+    line-height: 1.7;
+    white-space: pre-wrap;
+  }
+
+  .fc-answer-img {
+    max-height: 150px;
+    max-width: 100%;
+    border-radius: 4px;
+    margin-bottom: 1rem;
+    border: 2px solid rgba(255,255,255,0.2);
+  }
+
+  .fc-hint {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    opacity: 0.4;
+    margin-top: 1.5rem;
+    letter-spacing: 0.08em;
+  }
+
+  .fc-nav {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+  }
+
+  .fc-nav-btn {
+    padding: 0.65rem 1.6rem;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    border: 1.5px solid var(--ink);
+    background: transparent;
+    cursor: pointer;
+    border-radius: 3px;
+    color: var(--ink);
+    transition: all 0.15s;
+  }
+  .fc-nav-btn:hover { background: var(--ink); color: var(--paper); }
+  .fc-nav-btn.correct { border-color: var(--teal); color: var(--teal); }
+  .fc-nav-btn.correct:hover { background: var(--teal); color: white; }
+  .fc-nav-btn.skip { border-color: var(--amber); color: var(--amber); }
+  .fc-nav-btn.skip:hover { background: var(--amber); color: white; }
+
+  .fc-session-end {
+    text-align: center;
+    padding: 3rem 2rem;
+  }
+  .fc-session-end h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.8rem;
+    margin-bottom: 1rem;
+  }
+  .fc-session-end p {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.8rem;
+    color: #8a7860;
+    margin-bottom: 2rem;
+  }
+  .fc-score {
+    font-family: 'Playfair Display', serif;
+    font-size: 3rem;
+    color: var(--teal);
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+  }
+
+  .no-flashcards {
+    text-align: center;
+    padding: 4rem 2rem;
+    color: #a89880;
+    font-style: italic;
+  }
+  .no-flashcards a { color: var(--amber); cursor: pointer; text-decoration: underline; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">Field <span>Notes</span></div>
+  <nav class="header-nav">
+    <button class="nav-btn active" id="btn-browse" onclick="showView('browse')">Browse</button>
+    <button class="nav-btn flash-btn" id="btn-flash" onclick="showView('flashcard')">⚡ Flashcards</button>
+    <button class="nav-btn export-btn" onclick="exportNotes()" title="Export all notes to a JSON file">↑ Export</button>
+    <button class="nav-btn import-btn" onclick="document.getElementById('import-input').click()" title="Import notes from a JSON file">↓ Import</button>
+    <input type="file" id="import-input" accept=".json" style="display:none" onchange="importNotes(this)">
+  </nav>
+</header>
+
+<div class="app-wrap">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-section">
+      <button class="add-btn" onclick="openModal()">+ New Note</button>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-label">Search</div>
+      <input class="search-box" type="text" id="search-input" placeholder="Search notes…" oninput="renderCards()">
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-label">Filter by tag</div>
+      <div class="tag-cloud" id="tag-cloud"></div>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-label">Stats</div>
+      <div class="stats" id="stats-area"></div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main-area">
+    <!-- BROWSE VIEW -->
+    <div class="view active" id="view-browse">
+      <div class="notes-grid" id="notes-grid"></div>
+      <div class="empty-state" id="empty-state" style="display:none">
+        <div class="big-icon">📋</div>
+        <p>No notes yet. Add your first one!</p>
+      </div>
+    </div>
+
+    <!-- FLASHCARD VIEW -->
+    <div class="view" id="view-flashcard">
+      <div class="flashcard-view">
+        <div class="flashcard-header">
+          <h2>Flashcard Deck</h2>
+          <span class="deck-progress" id="deck-progress"></span>
+        </div>
+        <div class="fc-progress-bar"><div class="fc-progress-fill" id="fc-progress-fill" style="width:0%"></div></div>
+        <div id="fc-content"></div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- ADD/EDIT MODAL -->
+<div class="modal-overlay" id="modal-overlay" onclick="overlayClick(event)">
+  <div class="modal">
+    <div class="modal-title" id="modal-title">New Note</div>
+
+    <div class="field-group">
+      <label class="field-label">Content</label>
+      <textarea id="f-content" rows="5" placeholder="Write your note here… a fun fact, a concept, anything worth remembering."></textarea>
+    </div>
+
+    <div class="field-group">
+      <label class="field-label">Image (optional)</label>
+      <div class="image-upload-area" id="upload-area" ondragover="dragOver(event)" ondragleave="dragLeave(event)" ondrop="dropImg(event)">
+        <input type="file" accept="image/*" id="img-input" onchange="handleImgFile(this.files[0])">
+        <p>📷 Click to upload or drag an image here</p>
+      </div>
+      <div class="image-preview" id="img-preview" style="display:none">
+        <img id="preview-img" src="" alt="Preview">
+        <button class="rm-img" onclick="removeImage()" title="Remove">✕</button>
+      </div>
+    </div>
+
+    <div class="field-group">
+      <label class="field-label">Tags</label>
+      <div class="tag-input-wrap" id="tag-input-wrap" onclick="document.getElementById('tag-text').focus()">
+        <input type="text" id="tag-text" placeholder="Type tag + Enter" onkeydown="tagKeyDown(event)" oninput="tagInput(event)">
+      </div>
+    </div>
+
+    <div class="field-group">
+      <label class="field-label">Flashcard Question (optional)</label>
+      <input type="text" id="f-question" placeholder="e.g. What is the speed of light?">
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal()">Cancel</button>
+      <button class="btn-save" onclick="saveNote()">Save Note</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ——— STATE ———
+let notes = JSON.parse(localStorage.getItem('fieldnotes') || localStorage.getItem('factoids') || '[]');
+let editingId = null;
+let currentTags = [];
+let currentImage = null; // base64
+let activeTagFilter = null;
+
+// Flashcard state
+let deck = [];
+let deckIndex = 0;
+let deckFlipped = false;
+let sessionCorrect = 0;
+let sessionTotal = 0;
+
+// Tag color palette
+const TAG_PALETTE = ['#2a7c7c','#c8832a','#7c2a6a','#2a5c7c','#6a7c2a','#7c4a2a','#3a6a8a','#8a3a3a'];
+const tagColorMap = {};
+
+function getTagColor(tag) {
+  if (!tagColorMap[tag]) {
+    const keys = Object.keys(tagColorMap);
+    tagColorMap[tag] = TAG_PALETTE[keys.length % TAG_PALETTE.length];
+  }
+  return tagColorMap[tag];
+}
+
+function save() {
+  localStorage.setItem('fieldnotes', JSON.stringify(notes));
+}
+
+function uid() {
+  return Date.now().toString(36) + Math.random().toString(36).slice(2);
+}
+
+// ——— VIEWS ———
+function showView(v) {
+  document.querySelectorAll('.view').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('active'));
+  document.getElementById('view-' + v).classList.add('active');
+  document.getElementById('btn-' + v).classList.add('active');
+  if (v === 'flashcard') initFlashcards();
+}
+
+// ——— RENDER CARDS ———
+function getAllTags() {
+  const set = new Set();
+  notes.forEach(f => (f.tags || []).forEach(t => set.add(t)));
+  return [...set];
+}
+
+function renderTagCloud() {
+  const cloud = document.getElementById('tag-cloud');
+  const tags = getAllTags();
+  if (!tags.length) { cloud.innerHTML = '<span style="font-size:0.75rem;color:#b0a090;font-style:italic;">No tags yet</span>'; return; }
+  cloud.innerHTML = tags.map(t => {
+    const color = getTagColor(t);
+    const active = activeTagFilter === t ? 'active' : '';
+    return `<span class="tag-pill ${active}" style="color:${color};border-color:${color};${active ? 'background:'+color : ''}" onclick="filterTag('${t}')">#${t}</span>`;
+  }).join('');
+}
+
+function filterTag(t) {
+  activeTagFilter = activeTagFilter === t ? null : t;
+  renderTagCloud();
+  renderCards();
+}
+
+function renderCards() {
+  const grid = document.getElementById('notes-grid');
+  const empty = document.getElementById('empty-state');
+  const search = document.getElementById('search-input').value.toLowerCase().trim();
+
+  let filtered = notes.filter(f => {
+    const matchesTag = !activeTagFilter || (f.tags || []).includes(activeTagFilter);
+    const matchesSearch = !search ||
+      (f.content || '').toLowerCase().includes(search) ||
+      (f.question || '').toLowerCase().includes(search) ||
+      (f.tags || []).some(t => t.toLowerCase().includes(search));
+    return matchesTag && matchesSearch;
+  });
+
+  if (!filtered.length) {
+    grid.innerHTML = '';
+    empty.style.display = 'block';
+  } else {
+    empty.style.display = 'none';
+    grid.innerHTML = filtered.slice().reverse().map(cardHTML).join('');
+  }
+
+  renderStats();
+}
+
+function cardHTML(f) {
+  const tags = (f.tags || []).map(t => {
+    const c = getTagColor(t);
+    return `<span class="tag-pill" style="color:${c};border-color:${c};font-size:0.63rem;padding:0.15rem 0.45rem">#${t}</span>`;
+  }).join('');
+
+  const imgHtml = f.image ? `<div class="card-image"><img src="${f.image}" alt=""></div>` : '';
+  const qHtml = f.question ? `<div class="card-question">${esc(f.question)}</div>` : '';
+  const date = new Date(f.created).toLocaleDateString('en-GB', {day:'numeric',month:'short',year:'numeric'});
+
+  return `<div class="note-card" id="card-${f.id}">
+    <div class="card-corner"></div>
+    ${imgHtml}
+    ${qHtml}
+    <div class="card-content">${esc(f.content || '')}</div>
+    <div class="card-tags">${tags}</div>
+    <div class="card-meta">
+      <span class="card-date">${date}</span>
+      <div class="card-actions">
+        <button class="card-act-btn" onclick="editNote('${f.id}')">edit</button>
+        <button class="card-act-btn del" onclick="deleteNote('${f.id}')">del</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function esc(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function renderStats() {
+  const el = document.getElementById('stats-area');
+  const withQ = notes.filter(f => f.question).length;
+  const allTags = getAllTags();
+  el.innerHTML = `<b>${notes.length}</b> notes<br><b>${allTags.length}</b> tags<br><b>${withQ}</b> flashcard${withQ !== 1 ? 's' : ''}`;
+}
+
+// ——— MODAL ———
+function openModal(id) {
+  editingId = id || null;
+  currentTags = [];
+  currentImage = null;
+
+  document.getElementById('modal-title').textContent = id ? 'Edit Note' : 'New Note';
+  document.getElementById('f-content').value = '';
+  document.getElementById('f-question').value = '';
+  document.getElementById('tag-text').value = '';
+  document.getElementById('img-preview').style.display = 'none';
+  document.getElementById('preview-img').src = '';
+  document.getElementById('img-input').value = '';
+  renderTagChips();
+
+  if (id) {
+    const f = notes.find(x => x.id === id);
+    if (f) {
+      document.getElementById('f-content').value = f.content || '';
+      document.getElementById('f-question').value = f.question || '';
+      currentTags = [...(f.tags || [])];
+      renderTagChips();
+      if (f.image) {
+        currentImage = f.image;
+        document.getElementById('preview-img').src = f.image;
+        document.getElementById('img-preview').style.display = 'inline-block';
+      }
+    }
+  }
+
+  document.getElementById('modal-overlay').classList.add('open');
+}
+
+function closeModal() {
+  document.getElementById('modal-overlay').classList.remove('open');
+}
+
+function overlayClick(e) {
+  if (e.target === document.getElementById('modal-overlay')) closeModal();
+}
+
+function saveNote() {
+  const content = document.getElementById('f-content').value.trim();
+  const question = document.getElementById('f-question').value.trim();
+
+  if (!content && !currentImage) {
+    alert('Please add some content or an image.');
+    return;
+  }
+
+  if (editingId) {
+    const idx = notes.findIndex(x => x.id === editingId);
+    if (idx !== -1) {
+      notes[idx] = { ...notes[idx], content, question, tags: [...currentTags], image: currentImage };
+    }
+  } else {
+    notes.push({ id: uid(), content, question, tags: [...currentTags], image: currentImage, created: Date.now() });
+  }
+
+  save();
+  closeModal();
+  renderAll();
+}
+
+function editNote(id) { openModal(id); }
+
+function deleteNote(id) {
+  if (!confirm('Delete this note?')) return;
+  notes = notes.filter(f => f.id !== id);
+  save();
+  renderAll();
+}
+
+// ——— TAG INPUT ———
+function tagKeyDown(e) {
+  const inp = document.getElementById('tag-text');
+  if ((e.key === 'Enter' || e.key === ',') && inp.value.trim()) {
+    e.preventDefault();
+    addTag(inp.value.trim().replace(/,/g,''));
+    inp.value = '';
+  } else if (e.key === 'Backspace' && !inp.value && currentTags.length) {
+    currentTags.pop();
+    renderTagChips();
+  }
+}
+
+function tagInput(e) {
+  const val = e.target.value;
+  if (val.endsWith(',') || val.endsWith(' ')) {
+    const tag = val.replace(/[, ]/g,'').trim();
+    if (tag) { addTag(tag); e.target.value = ''; }
+  }
+}
+
+function addTag(t) {
+  t = t.toLowerCase().replace(/[^a-z0-9_-]/g,'');
+  if (t && !currentTags.includes(t)) {
+    currentTags.push(t);
+    getTagColor(t);
+    renderTagChips();
+  }
+}
+
+function removeTag(t) {
+  currentTags = currentTags.filter(x => x !== t);
+  renderTagChips();
+}
+
+function renderTagChips() {
+  const wrap = document.getElementById('tag-input-wrap');
+  const inp = document.getElementById('tag-text');
+  wrap.innerHTML = '';
+  currentTags.forEach(t => {
+    const c = getTagColor(t);
+    const chip = document.createElement('span');
+    chip.className = 'tag-chip';
+    chip.style.background = c;
+    chip.innerHTML = `#${t} <span class="rm" onclick="removeTag('${t}')">✕</span>`;
+    wrap.appendChild(chip);
+  });
+  wrap.appendChild(inp);
+}
+
+// ——— IMAGE UPLOAD ———
+function handleImgFile(file) {
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    currentImage = e.target.result;
+    document.getElementById('preview-img').src = currentImage;
+    document.getElementById('img-preview').style.display = 'inline-block';
+  };
+  reader.readAsDataURL(file);
+}
+
+function removeImage() {
+  currentImage = null;
+  document.getElementById('img-preview').style.display = 'none';
+  document.getElementById('preview-img').src = '';
+  document.getElementById('img-input').value = '';
+}
+
+function dragOver(e) { e.preventDefault(); document.getElementById('upload-area').classList.add('drag'); }
+function dragLeave(e) { document.getElementById('upload-area').classList.remove('drag'); }
+function dropImg(e) {
+  e.preventDefault();
+  document.getElementById('upload-area').classList.remove('drag');
+  const file = e.dataTransfer.files[0];
+  if (file && file.type.startsWith('image/')) handleImgFile(file);
+}
+
+// ——— FLASHCARDS ———
+function initFlashcards() {
+  deck = notes.filter(f => f.question).sort(() => Math.random() - 0.5);
+  deckIndex = 0;
+  deckFlipped = false;
+  sessionCorrect = 0;
+  sessionTotal = deck.length;
+  renderFlashcard();
+}
+
+function renderFlashcard() {
+  const el = document.getElementById('fc-content');
+  const prog = document.getElementById('deck-progress');
+  const fill = document.getElementById('fc-progress-fill');
+
+  if (!deck.length) {
+    el.innerHTML = `<div class="no-flashcards">
+      <p>No flashcards yet! Add a <b>question</b> to any note to include it in the deck.</p>
+      <p style="margin-top:1rem"><a onclick="showView('browse')">← Back to browse</a></p>
+    </div>`;
+    prog.textContent = '';
+    fill.style.width = '0%';
+    return;
+  }
+
+  if (deckIndex >= deck.length) {
+    // Session end
+    prog.textContent = 'Complete!';
+    fill.style.width = '100%';
+    const pct = Math.round((sessionCorrect / sessionTotal) * 100);
+    el.innerHTML = `<div class="fc-session-end">
+      <div class="fc-score">${pct}%</div>
+      <h3>Session Complete!</h3>
+      <p>${sessionCorrect} of ${sessionTotal} cards marked correct</p>
+      <button class="fc-nav-btn" onclick="initFlashcards()">Shuffle & Restart</button>
+    </div>`;
+    return;
+  }
+
+  const f = deck[deckIndex];
+  const done = deckIndex;
+  const total = sessionTotal;
+  prog.textContent = `${done + 1} / ${total}`;
+  fill.style.width = ((done / total) * 100) + '%';
+
+  const imgBack = f.image ? `<img class="fc-answer-img" src="${f.image}" alt="">` : '';
+  const answerText = f.content ? `<div class="fc-answer">${esc(f.content)}</div>` : '';
+
+  el.innerHTML = `
+    <div class="flashcard" onclick="flipCard()" id="flashcard">
+      <div class="fc-inner" id="fc-inner">
+        <div class="fc-face fc-front">
+          <div class="fc-label">Question</div>
+          <div class="fc-question">${esc(f.question)}</div>
+          <div class="fc-hint">click to reveal</div>
+        </div>
+        <div class="fc-face fc-back">
+          <div class="fc-label" style="color:rgba(245,240,232,0.5)">Answer</div>
+          ${imgBack}
+          ${answerText}
+        </div>
+      </div>
+    </div>
+    <div class="fc-nav" id="fc-nav" style="opacity:0;pointer-events:none;transition:opacity 0.3s">
+      <button class="fc-nav-btn skip" onclick="nextCard(false)">Skip</button>
+      <button class="fc-nav-btn correct" onclick="nextCard(true)">Got it ✓</button>
+    </div>
+  `;
+  deckFlipped = false;
+}
+
+function flipCard() {
+  const inner = document.getElementById('fc-inner');
+  const nav = document.getElementById('fc-nav');
+  if (!deckFlipped) {
+    inner.classList.add('flipped');
+    nav.style.opacity = '1';
+    nav.style.pointerEvents = 'auto';
+    deckFlipped = true;
+  }
+}
+
+function nextCard(correct) {
+  if (correct) sessionCorrect++;
+  deckIndex++;
+  renderFlashcard();
+}
+
+// ——— IMPORT / EXPORT ———
+function exportNotes() {
+  if (!notes.length) { showToast('Nothing to export yet!'); return; }
+  const data = JSON.stringify({ app: 'fieldnotes', version: 1, exported: Date.now(), notes }, null, 2);
+  const blob = new Blob([data], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `field-notes-${new Date().toISOString().slice(0,10)}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast(`Exported ${notes.length} note${notes.length !== 1 ? 's' : ''} ✓`);
+}
+
+function importNotes(input) {
+  const file = input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const data = JSON.parse(e.target.result);
+      // Accept both {notes:[...]} format and raw array
+      const incoming = Array.isArray(data) ? data : (data.notes || []);
+      if (!incoming.length) { showToast('No notes found in file.'); return; }
+
+      // Merge: skip notes with IDs we already have
+      const existingIds = new Set(notes.map(n => n.id));
+      const fresh = incoming.filter(n => n.id && !existingIds.has(n.id));
+      const dupes = incoming.length - fresh.length;
+
+      notes = [...notes, ...fresh];
+      save();
+      renderAll();
+
+      let msg = `Imported ${fresh.length} new note${fresh.length !== 1 ? 's' : ''}`;
+      if (dupes) msg += ` (${dupes} already existed)`;
+      showToast(msg + ' ✓');
+    } catch {
+      showToast('Could not read file — is it a valid Field Notes export?');
+    }
+    input.value = '';
+  };
+  reader.readAsText(file);
+}
+
+// ——— TOAST ———
+let toastTimer;
+function showToast(msg) {
+  let t = document.getElementById('toast');
+  if (!t) {
+    t = document.createElement('div');
+    t.id = 'toast';
+    t.className = 'toast';
+    document.body.appendChild(t);
+  }
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+// ——— INIT ———
+function renderAll() {
+  renderTagCloud();
+  renderCards();
+}
+
+renderAll();
+</script>
+</body>
+</html>
