@@ -711,7 +711,7 @@
   <div class="logo">Field <span>Notes</span></div>
   <nav class="header-nav">
     <button class="nav-btn active" id="btn-browse" onclick="showView('browse')">Browse</button>
-    <button class="nav-btn flash-btn" id="btn-flash" onclick="showView('flashcard')">⚡ Flashcards</button>
+    <button class="nav-btn flash-btn" id="btn-flashcard" onclick="showView('flashcard')">⚡ Flashcards</button>
     <button class="nav-btn export-btn" onclick="exportNotes()" title="Export all notes to a JSON file">↑ Export</button>
     <button class="nav-btn import-btn" onclick="document.getElementById('import-input').click()" title="Import notes from a JSON file">↓ Import</button>
     <input type="file" id="import-input" accept=".json" style="display:none" onchange="importNotes(this)">
@@ -1048,16 +1048,16 @@ function removeTag(t) {
 function renderTagChips() {
   const wrap = document.getElementById('tag-input-wrap');
   const inp = document.getElementById('tag-text');
-  wrap.innerHTML = '';
+  // Remove only chip elements, leave the input untouched to preserve focus
+  wrap.querySelectorAll('.tag-chip').forEach(el => el.remove());
   currentTags.forEach(t => {
     const c = getTagColor(t);
     const chip = document.createElement('span');
     chip.className = 'tag-chip';
     chip.style.background = c;
     chip.innerHTML = `#${t} <span class="rm" onclick="removeTag('${t}')">✕</span>`;
-    wrap.appendChild(chip);
+    wrap.insertBefore(chip, inp);
   });
-  wrap.appendChild(inp);
 }
 
 // ——— IMAGE UPLOAD ———
@@ -1089,12 +1089,20 @@ function dropImg(e) {
 }
 
 // ——— FLASHCARDS ———
-function initFlashcards() {
-  deck = notes.filter(f => f.question).sort(() => Math.random() - 0.5);
-  deckIndex = 0;
-  deckFlipped = false;
-  sessionCorrect = 0;
-  sessionTotal = deck.length;
+function initFlashcards(force) {
+  const eligible = notes.filter(f => f.question && f.question.trim());
+  if (force || deck.length === 0) {
+    deck = eligible.sort(() => Math.random() - 0.5);
+    deckIndex = 0;
+    deckFlipped = false;
+    sessionCorrect = 0;
+    sessionTotal = deck.length;
+  } else {
+    // Always refresh the deck list in case notes changed, but keep position
+    deck = eligible.sort(() => Math.random() - 0.5);
+    sessionTotal = deck.length;
+    if (deckIndex >= deck.length) deckIndex = 0;
+  }
   renderFlashcard();
 }
 
@@ -1122,7 +1130,7 @@ function renderFlashcard() {
       <div class="fc-score">${pct}%</div>
       <h3>Session Complete!</h3>
       <p>${sessionCorrect} of ${sessionTotal} cards marked correct</p>
-      <button class="fc-nav-btn" onclick="initFlashcards()">Shuffle & Restart</button>
+      <button class="fc-nav-btn" onclick="initFlashcards(true)">Shuffle & Restart</button>
     </div>`;
     return;
   }
@@ -1241,9 +1249,21 @@ function showToast(msg) {
 function renderAll() {
   renderTagCloud();
   renderCards();
+  // Keep deck in sync whenever notes change
+  const eligible = notes.filter(f => f.question && f.question.trim());
+  if (eligible.length !== deck.length) {
+    deck = eligible.sort(() => Math.random() - 0.5);
+    deckIndex = 0;
+    sessionCorrect = 0;
+    sessionTotal = deck.length;
+    deckFlipped = false;
+  }
 }
 
 renderAll();
+// Pre-build the deck so flashcard view works immediately
+deck = notes.filter(f => f.question && f.question.trim()).sort(() => Math.random() - 0.5);
+sessionTotal = deck.length;
 </script>
 </body>
 </html>
