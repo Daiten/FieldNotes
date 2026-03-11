@@ -102,6 +102,166 @@
   .nav-btn.export-btn:hover { background: var(--amber); color: white; }
   .nav-btn.import-btn { border-color: var(--teal); color: var(--teal); }
   .nav-btn.import-btn:hover { background: var(--teal); color: white; }
+  .nav-btn.stats-btn { border-color: #7c4a9a; color: #7c4a9a; }
+  .nav-btn.stats-btn:hover, .nav-btn.stats-btn.active { background: #7c4a9a; color: white; }
+
+  /* ——— SOURCE BUTTONS ——— */
+  .source-row { display: flex; flex-direction: column; gap: 0; }
+  .source-type-btns { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+  .src-btn {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.68rem;
+    padding: 0.3rem 0.7rem;
+    border: 1.5px solid var(--paper-darker);
+    background: white;
+    border-radius: 20px;
+    cursor: pointer;
+    color: #8a7860;
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+  .src-btn:hover { border-color: var(--amber); color: var(--amber); }
+  .src-btn.active { border-color: var(--amber); background: var(--amber); color: white; }
+
+  /* Source badge on cards */
+  .card-source {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.63rem;
+    color: #a89880;
+    margin-bottom: 0.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+  }
+  .card-source-type {
+    padding: 0.1rem 0.4rem;
+    border-radius: 10px;
+    border: 1px solid var(--paper-darker);
+    color: #8a7860;
+    font-size: 0.6rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  /* ——— STATS VIEW ——— */
+  .stats-view {
+    max-width: 820px;
+  }
+  .stats-view h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.4rem;
+    font-weight: 700;
+    margin-bottom: 1.75rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1.5px solid var(--paper-darker);
+  }
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+    margin-bottom: 2rem;
+  }
+  .stat-card {
+    background: white;
+    border: 1.5px solid var(--paper-darker);
+    border-radius: 4px;
+    padding: 1.1rem 1.25rem;
+    box-shadow: 2px 3px 0 var(--paper-darker);
+  }
+  .stat-card .stat-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.2rem;
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1;
+    margin-bottom: 0.3rem;
+  }
+  .stat-card .stat-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.63rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #a89880;
+  }
+  .stats-section-title {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--amber);
+    margin-bottom: 1rem;
+    padding-bottom: 0.4rem;
+    border-bottom: 1px solid var(--paper-darker);
+  }
+  .tag-bar-list { margin-bottom: 2rem; }
+  .tag-bar-row {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 0.6rem;
+    cursor: pointer;
+  }
+  .tag-bar-row:hover .tag-bar-fill { filter: brightness(1.1); }
+  .tag-bar-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.72rem;
+    min-width: 100px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .tag-bar-track {
+    flex: 1;
+    height: 18px;
+    background: var(--paper-darker);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  .tag-bar-fill {
+    height: 100%;
+    border-radius: 3px;
+    transition: width 0.6s cubic-bezier(0.4,0,0.2,1);
+  }
+  .tag-bar-count {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    color: #8a7860;
+    min-width: 24px;
+    text-align: right;
+  }
+  .source-pie-list { display: flex; flex-direction: column; gap: 0.5rem; margin-bottom: 2rem; }
+  .source-pie-row {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  .source-pie-icon { font-size: 1rem; width: 24px; text-align: center; }
+  .source-pie-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.72rem;
+    min-width: 70px;
+    text-transform: capitalize;
+  }
+  .source-pie-track {
+    flex: 1;
+    height: 14px;
+    background: var(--paper-darker);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  .source-pie-fill {
+    height: 100%;
+    border-radius: 3px;
+    background: var(--teal);
+    transition: width 0.6s cubic-bezier(0.4,0,0.2,1);
+  }
+  .source-pie-count {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    color: #8a7860;
+    min-width: 32px;
+    text-align: right;
+  }
 
   /* ——— TOAST ——— */
   .toast {
@@ -712,6 +872,7 @@
   <nav class="header-nav">
     <button class="nav-btn active" id="btn-browse" onclick="showView('browse')">Browse</button>
     <button class="nav-btn flash-btn" id="btn-flashcard" onclick="showView('flashcard')">⚡ Flashcards</button>
+    <button class="nav-btn stats-btn" id="btn-stats" onclick="showView('stats')">◎ Stats</button>
     <button class="nav-btn export-btn" onclick="exportNotes()" title="Export all notes to a JSON file">↑ Export</button>
     <button class="nav-btn import-btn" onclick="document.getElementById('import-input').click()" title="Import notes from a JSON file">↓ Import</button>
     <input type="file" id="import-input" accept=".json" style="display:none" onchange="importNotes(this)">
@@ -763,6 +924,10 @@
         <div id="fc-content"></div>
       </div>
     </div>
+    <!-- STATS VIEW -->
+    <div class="view" id="view-stats">
+      <div id="stats-view-content"></div>
+    </div>
   </main>
 </div>
 
@@ -795,6 +960,19 @@
       </div>
     </div>
 
+    <div class="field-group source-group">
+      <label class="field-label">Source (optional)</label>
+      <div class="source-row">
+        <div class="source-type-btns" id="source-type-btns">
+          <button type="button" class="src-btn" data-type="website" onclick="selectSourceType('website')">🌐 Website</button>
+          <button type="button" class="src-btn" data-type="book" onclick="selectSourceType('book')">📖 Book</button>
+          <button type="button" class="src-btn" data-type="paper" onclick="selectSourceType('paper')">📄 Paper</button>
+          <button type="button" class="src-btn" data-type="other" onclick="selectSourceType('other')">• Other</button>
+        </div>
+        <input type="text" id="f-source-name" placeholder="Source name, URL, author…" style="margin-top:0.5rem">
+      </div>
+    </div>
+
     <div class="field-group">
       <label class="field-label">Flashcard Question (optional)</label>
       <input type="text" id="f-question" placeholder="e.g. What is the speed of light?">
@@ -813,6 +991,7 @@ let notes = JSON.parse(localStorage.getItem('fieldnotes') || localStorage.getIte
 let editingId = null;
 let currentTags = [];
 let currentImage = null; // base64
+let currentSourceType = null;
 let activeTagFilter = null;
 
 // Flashcard state
@@ -849,6 +1028,7 @@ function showView(v) {
   document.getElementById('view-' + v).classList.add('active');
   document.getElementById('btn-' + v).classList.add('active');
   if (v === 'flashcard') initFlashcards();
+  if (v === 'stats') renderStatsView();
 }
 
 // ——— RENDER CARDS ———
@@ -909,12 +1089,18 @@ function cardHTML(f) {
   const imgHtml = f.image ? `<div class="card-image"><img src="${f.image}" alt=""></div>` : '';
   const qHtml = f.question ? `<div class="card-question">${esc(f.question)}</div>` : '';
   const date = new Date(f.created).toLocaleDateString('en-GB', {day:'numeric',month:'short',year:'numeric'});
+  const srcIcons = {website:'🌐',book:'📖',paper:'📄',other:'•'};
+  const srcHtml = (f.sourceType || f.sourceName) ? `<div class="card-source">
+    ${f.sourceType ? `<span class="card-source-type">${srcIcons[f.sourceType]||''} ${f.sourceType}</span>` : ''}
+    ${f.sourceName ? `<span>${esc(f.sourceName)}</span>` : ''}
+  </div>` : '';
 
   return `<div class="note-card" id="card-${f.id}">
     <div class="card-corner"></div>
     ${imgHtml}
     ${qHtml}
     <div class="card-content">${esc(f.content || '')}</div>
+    ${srcHtml}
     <div class="card-tags">${tags}</div>
     <div class="card-meta">
       <span class="card-date">${date}</span>
@@ -942,14 +1128,17 @@ function openModal(id) {
   editingId = id || null;
   currentTags = [];
   currentImage = null;
+  currentSourceType = null;
 
   document.getElementById('modal-title').textContent = id ? 'Edit Note' : 'New Note';
   document.getElementById('f-content').value = '';
   document.getElementById('f-question').value = '';
+  document.getElementById('f-source-name').value = '';
   document.getElementById('tag-text').value = '';
   document.getElementById('img-preview').style.display = 'none';
   document.getElementById('preview-img').src = '';
   document.getElementById('img-input').value = '';
+  document.querySelectorAll('.src-btn').forEach(b => b.classList.remove('active'));
   renderTagChips();
 
   if (id) {
@@ -957,8 +1146,14 @@ function openModal(id) {
     if (f) {
       document.getElementById('f-content').value = f.content || '';
       document.getElementById('f-question').value = f.question || '';
+      document.getElementById('f-source-name').value = f.sourceName || '';
       currentTags = [...(f.tags || [])];
       renderTagChips();
+      if (f.sourceType) {
+        currentSourceType = f.sourceType;
+        const btn = document.querySelector(`.src-btn[data-type="${f.sourceType}"]`);
+        if (btn) btn.classList.add('active');
+      }
       if (f.image) {
         currentImage = f.image;
         document.getElementById('preview-img').src = f.image;
@@ -981,6 +1176,8 @@ function overlayClick(e) {
 function saveNote() {
   const content = document.getElementById('f-content').value.trim();
   const question = document.getElementById('f-question').value.trim();
+  const sourceName = document.getElementById('f-source-name').value.trim();
+  const sourceType = currentSourceType;
 
   if (!content && !currentImage) {
     alert('Please add some content or an image.');
@@ -990,10 +1187,10 @@ function saveNote() {
   if (editingId) {
     const idx = notes.findIndex(x => x.id === editingId);
     if (idx !== -1) {
-      notes[idx] = { ...notes[idx], content, question, tags: [...currentTags], image: currentImage };
+      notes[idx] = { ...notes[idx], content, question, tags: [...currentTags], image: currentImage, sourceType, sourceName };
     }
   } else {
-    notes.push({ id: uid(), content, question, tags: [...currentTags], image: currentImage, created: Date.now() });
+    notes.push({ id: uid(), content, question, tags: [...currentTags], image: currentImage, sourceType, sourceName, created: Date.now() });
   }
 
   save();
@@ -1182,6 +1379,73 @@ function nextCard(correct) {
   if (correct) sessionCorrect++;
   deckIndex++;
   renderFlashcard();
+}
+
+// ——— SOURCE TYPE ———
+function selectSourceType(type) {
+  currentSourceType = currentSourceType === type ? null : type;
+  document.querySelectorAll('.src-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.type === currentSourceType);
+  });
+}
+
+// ——— STATS VIEW ———
+function renderStatsView() {
+  const el = document.getElementById('stats-view-content');
+  const total = notes.length;
+  const withQ = notes.filter(f => f.question && f.question.trim()).length;
+  const withImg = notes.filter(f => f.image).length;
+  const withSrc = notes.filter(f => f.sourceType || f.sourceName).length;
+
+  // Tag counts
+  const tagCounts = {};
+  notes.forEach(f => (f.tags || []).forEach(t => { tagCounts[t] = (tagCounts[t] || 0) + 1; }));
+  const sortedTags = Object.entries(tagCounts).sort((a, b) => b[1] - a[1]);
+  const maxTag = sortedTags[0]?.[1] || 1;
+
+  // Source counts
+  const srcCounts = { website: 0, book: 0, paper: 0, other: 0 };
+  notes.forEach(f => { if (f.sourceType && srcCounts[f.sourceType] !== undefined) srcCounts[f.sourceType]++; });
+  const srcIcons = { website: '🌐', book: '📖', paper: '📄', other: '•' };
+  const maxSrc = Math.max(...Object.values(srcCounts), 1);
+
+  const tagBars = sortedTags.length ? sortedTags.map(([tag, count]) => {
+    const color = getTagColor(tag);
+    const pct = Math.round((count / maxTag) * 100);
+    return `<div class="tag-bar-row" onclick="filterTag('${tag}');showView('browse')">
+      <span class="tag-bar-label" style="color:${color}">#${esc(tag)}</span>
+      <div class="tag-bar-track">
+        <div class="tag-bar-fill" style="width:${pct}%;background:${color}"></div>
+      </div>
+      <span class="tag-bar-count">${count}</span>
+    </div>`;
+  }).join('') : '<p style="font-style:italic;color:#a89880;font-size:0.85rem">No tags yet.</p>';
+
+  const srcBars = Object.entries(srcCounts).map(([type, count]) => {
+    const pct = Math.round((count / maxSrc) * 100);
+    return `<div class="source-pie-row">
+      <span class="source-pie-icon">${srcIcons[type]}</span>
+      <span class="source-pie-label">${type}</span>
+      <div class="source-pie-track"><div class="source-pie-fill" style="width:${pct}%"></div></div>
+      <span class="source-pie-count">${count}</span>
+    </div>`;
+  }).join('');
+
+  el.innerHTML = `<div class="stats-view">
+    <h2>Your Knowledge Base</h2>
+    <div class="stats-grid">
+      <div class="stat-card"><div class="stat-num">${total}</div><div class="stat-label">Total notes</div></div>
+      <div class="stat-card"><div class="stat-num">${sortedTags.length}</div><div class="stat-label">Unique tags</div></div>
+      <div class="stat-card"><div class="stat-num">${withQ}</div><div class="stat-label">Flashcards</div></div>
+      <div class="stat-card"><div class="stat-num">${withImg}</div><div class="stat-label">With images</div></div>
+      <div class="stat-card"><div class="stat-num">${withSrc}</div><div class="stat-label">With sources</div></div>
+      <div class="stat-card"><div class="stat-num">${total ? Math.round((withQ/total)*100) : 0}%</div><div class="stat-label">Flashcard coverage</div></div>
+    </div>
+    <div class="stats-section-title">Tags by frequency</div>
+    <div class="tag-bar-list">${tagBars}</div>
+    <div class="stats-section-title">Sources by type</div>
+    <div class="source-pie-list">${srcBars}</div>
+  </div>`;
 }
 
 // ——— IMPORT / EXPORT ———
