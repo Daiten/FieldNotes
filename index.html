@@ -3,1531 +3,602 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Field Notes — Your Knowledge Cabinet</title>
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Mono:wght@300;400;500&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<title>Shift Tracker</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,300;0,400;0,500;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
   :root {
-    --ink: #1a1410;
-    --paper: #f5f0e8;
-    --paper-dark: #ede7d9;
-    --paper-darker: #e0d8c8;
-    --amber: #c8832a;
-    --amber-light: #f0a94a;
-    --amber-pale: #fdf3e1;
-    --teal: #2a7c7c;
-    --teal-light: #3aa0a0;
-    --red: #c0392b;
-    --shadow: rgba(26,20,16,0.15);
-    --shadow-deep: rgba(26,20,16,0.3);
-    --tag-colors: #2a7c7c, #c8832a, #7c2a6a, #2a5c7c, #6a7c2a, #7c4a2a;
+    --bg: #0e0f11;
+    --bg2: #16181c;
+    --bg3: #1e2126;
+    --bg4: #272b32;
+    --border: #2e333d;
+    --border2: #3d4350;
+    --text: #e8eaf0;
+    --text2: #9198a8;
+    --text3: #5a6272;
+    --green: #3ecf8e;
+    --green-dim: #1a4a35;
+    --green-bg: #0d2419;
+    --red: #f36;
+    --red-dim: #4a1525;
+    --red-bg: #210a12;
+    --amber: #f0a500;
+    --amber-dim: #4a3200;
+    --amber-bg: #1e1500;
+    --radius: 10px;
+    --radius-sm: 6px;
   }
 
-  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { font-size: 16px; }
+  body { background: var(--bg); color: var(--text); font-family: 'DM Sans', sans-serif; min-height: 100vh; padding: 0; }
 
-  body {
-    font-family: 'Lora', Georgia, serif;
-    background: var(--paper);
-    color: var(--ink);
-    min-height: 100vh;
-    background-image: 
-      radial-gradient(ellipse at 20% 10%, rgba(200,131,42,0.07) 0%, transparent 50%),
-      radial-gradient(ellipse at 80% 90%, rgba(42,124,124,0.06) 0%, transparent 50%);
-  }
+  .app-shell { display: grid; grid-template-columns: 260px 1fr; grid-template-rows: auto 1fr; min-height: 100vh; }
 
-  /* Subtle paper texture via repeating lines */
-  body::before {
-    content: '';
-    position: fixed;
-    inset: 0;
-    background-image: repeating-linear-gradient(
-      0deg, transparent, transparent 27px, rgba(26,20,16,0.04) 28px
-    );
-    pointer-events: none;
-    z-index: 0;
-  }
+  /* Sidebar */
+  .sidebar { background: var(--bg2); border-right: 1px solid var(--border); grid-row: 1 / 3; padding: 2rem 1.25rem; display: flex; flex-direction: column; gap: 2rem; }
+  .logo { font-family: 'DM Mono', monospace; font-size: 13px; font-weight: 500; color: var(--text3); letter-spacing: 0.12em; text-transform: uppercase; }
+  .logo span { color: var(--green); }
+  .sidebar-section { display: flex; flex-direction: column; gap: 8px; }
+  .sidebar-label { font-size: 10px; font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase; color: var(--text3); padding: 0 4px; margin-bottom: 2px; }
 
-  /* ——— HEADER ——— */
-  header {
-    position: sticky;
-    top: 0;
-    z-index: 100;
-    background: rgba(245,240,232,0.93);
-    backdrop-filter: blur(8px);
-    border-bottom: 2px solid var(--ink);
-    padding: 0 2rem;
+  .setting-row { display: flex; align-items: center; justify-content: space-between; padding: 8px 10px; background: var(--bg3); border: 1px solid var(--border); border-radius: var(--radius-sm); gap: 8px; }
+  .setting-row label { font-size: 13px; color: var(--text2); white-space: nowrap; }
+  .setting-row input { background: var(--bg4); border: 1px solid var(--border2); color: var(--text); font-family: 'DM Mono', monospace; font-size: 14px; width: 80px; padding: 4px 8px; border-radius: 4px; text-align: right; outline: none; transition: border-color 0.15s; }
+  .setting-row input:focus { border-color: var(--green); }
+
+  .surplus-display { padding: 14px 12px; background: var(--bg3); border: 1px solid var(--border); border-radius: var(--radius); }
+  .surplus-display .s-label { font-size: 11px; color: var(--text3); margin-bottom: 6px; letter-spacing: 0.05em; }
+  .surplus-display .s-value { font-family: 'DM Mono', monospace; font-size: 28px; font-weight: 500; line-height: 1; }
+  .surplus-display .s-value.pos { color: var(--green); }
+  .surplus-display .s-value.neg { color: var(--red); }
+  .surplus-display .s-value.zero { color: var(--text3); }
+  .surplus-display .s-sub { font-size: 12px; color: var(--text3); margin-top: 4px; }
+
+  .sidebar-btn { display: block; width: 100%; padding: 9px 12px; background: transparent; border: 1px solid var(--border2); border-radius: var(--radius-sm); color: var(--text2); font-family: 'DM Sans', sans-serif; font-size: 13px; cursor: pointer; text-align: left; transition: all 0.15s; }
+  .sidebar-btn:hover { background: var(--bg3); color: var(--text); }
+
+  /* Topbar */
+  .topbar { background: var(--bg2); border-bottom: 1px solid var(--border); padding: 1rem 2rem; display: flex; align-items: center; justify-content: space-between; }
+  .topbar-date { font-family: 'DM Mono', monospace; font-size: 13px; color: var(--text3); }
+
+  /* Main */
+  .main { padding: 2rem; display: flex; flex-direction: column; gap: 1.5rem; }
+
+  /* Cards */
+  .card { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.5rem; }
+  .card-title { font-size: 11px; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text3); margin-bottom: 1.25rem; }
+
+  /* Arrival input */
+  .arrival-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .time-input { background: var(--bg3); border: 1px solid var(--border2); border-radius: var(--radius-sm); color: var(--text); font-family: 'DM Mono', monospace; font-size: 28px; font-weight: 300; width: 130px; padding: 10px 14px; outline: none; letter-spacing: 2px; transition: border-color 0.15s; }
+  .time-input:focus { border-color: var(--green); }
+  .time-input::placeholder { color: var(--text3); }
+
+  .btn { padding: 10px 20px; border-radius: var(--radius-sm); font-family: 'DM Sans', sans-serif; font-size: 14px; font-weight: 500; cursor: pointer; border: none; transition: all 0.15s; }
+  .btn-green { background: var(--green); color: #000; }
+  .btn-green:hover { background: #5de0a5; }
+  .btn-ghost { background: transparent; border: 1px solid var(--border2); color: var(--text2); }
+  .btn-ghost:hover { background: var(--bg3); color: var(--text); }
+  .btn-red { background: var(--red-dim); color: var(--red); border: 1px solid #4a1a2a; }
+  .btn-red:hover { background: #5a1a2e; }
+  .btn:disabled { opacity: 0.35; cursor: not-allowed; }
+  .err-msg { font-size: 12px; color: var(--red); margin-top: 6px; display: none; }
+
+  /* Active shift */
+  .shift-active { display: none; }
+
+  .shift-hero {
     display: flex;
-    align-items: center;
+    align-items: stretch;
     gap: 1.5rem;
-    height: 64px;
-  }
-
-  .logo {
-    font-family: 'Playfair Display', serif;
-    font-size: 1.5rem;
-    font-weight: 700;
-    letter-spacing: -0.02em;
-    white-space: nowrap;
-    color: var(--ink);
-  }
-  .logo span {
-    color: var(--amber);
-    font-style: italic;
-  }
-
-  .header-nav {
-    display: flex;
-    gap: 0.25rem;
-    margin-left: auto;
-  }
-
-  .nav-btn {
-    font-family: 'DM Mono', monospace;
-    font-size: 0.7rem;
-    font-weight: 500;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    padding: 0.4rem 0.9rem;
-    border: 1.5px solid var(--ink);
-    background: transparent;
-    cursor: pointer;
-    color: var(--ink);
-    transition: all 0.15s;
-    border-radius: 2px;
-  }
-  .nav-btn:hover { background: var(--ink); color: var(--paper); }
-  .nav-btn.active { background: var(--ink); color: var(--paper); }
-  .nav-btn.flash-btn { border-color: var(--teal); color: var(--teal); }
-  .nav-btn.flash-btn:hover, .nav-btn.flash-btn.active { background: var(--teal); color: white; }
-  .nav-btn.export-btn { border-color: var(--amber); color: var(--amber); }
-  .nav-btn.export-btn:hover { background: var(--amber); color: white; }
-  .nav-btn.import-btn { border-color: var(--teal); color: var(--teal); }
-  .nav-btn.import-btn:hover { background: var(--teal); color: white; }
-  .nav-btn.stats-btn { border-color: #7c4a9a; color: #7c4a9a; }
-  .nav-btn.stats-btn:hover, .nav-btn.stats-btn.active { background: #7c4a9a; color: white; }
-
-  /* ——— SOURCE BUTTONS ——— */
-  .source-row { display: flex; flex-direction: column; gap: 0; }
-  .source-type-btns { display: flex; gap: 0.4rem; flex-wrap: wrap; }
-  .src-btn {
-    font-family: 'DM Mono', monospace;
-    font-size: 0.68rem;
-    padding: 0.3rem 0.7rem;
-    border: 1.5px solid var(--paper-darker);
-    background: white;
-    border-radius: 20px;
-    cursor: pointer;
-    color: #8a7860;
-    transition: all 0.15s;
-    white-space: nowrap;
-  }
-  .src-btn:hover { border-color: var(--amber); color: var(--amber); }
-  .src-btn.active { border-color: var(--amber); background: var(--amber); color: white; }
-
-  /* Source badge on cards */
-  .card-source {
-    font-family: 'DM Mono', monospace;
-    font-size: 0.63rem;
-    color: #a89880;
-    margin-bottom: 0.5rem;
-    display: flex;
-    align-items: center;
-    gap: 0.3rem;
-  }
-  .card-source-type {
-    padding: 0.1rem 0.4rem;
-    border-radius: 10px;
-    border: 1px solid var(--paper-darker);
-    color: #8a7860;
-    font-size: 0.6rem;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-  }
-
-  /* ——— STATS VIEW ——— */
-  .stats-view {
-    max-width: 820px;
-  }
-  .stats-view h2 {
-    font-family: 'Playfair Display', serif;
-    font-size: 1.4rem;
-    font-weight: 700;
-    margin-bottom: 1.75rem;
-    padding-bottom: 0.75rem;
-    border-bottom: 1.5px solid var(--paper-darker);
-  }
-  .stats-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 1rem;
-    margin-bottom: 2rem;
-  }
-  .stat-card {
-    background: white;
-    border: 1.5px solid var(--paper-darker);
-    border-radius: 4px;
-    padding: 1.1rem 1.25rem;
-    box-shadow: 2px 3px 0 var(--paper-darker);
-  }
-  .stat-card .stat-num {
-    font-family: 'Playfair Display', serif;
-    font-size: 2.2rem;
-    font-weight: 700;
-    color: var(--ink);
-    line-height: 1;
-    margin-bottom: 0.3rem;
-  }
-  .stat-card .stat-label {
-    font-family: 'DM Mono', monospace;
-    font-size: 0.63rem;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: #a89880;
-  }
-  .stats-section-title {
-    font-family: 'DM Mono', monospace;
-    font-size: 0.65rem;
-    letter-spacing: 0.15em;
-    text-transform: uppercase;
-    color: var(--amber);
-    margin-bottom: 1rem;
-    padding-bottom: 0.4rem;
-    border-bottom: 1px solid var(--paper-darker);
-  }
-  .tag-bar-list { margin-bottom: 2rem; }
-  .tag-bar-row {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    margin-bottom: 0.6rem;
-    cursor: pointer;
-  }
-  .tag-bar-row:hover .tag-bar-fill { filter: brightness(1.1); }
-  .tag-bar-label {
-    font-family: 'DM Mono', monospace;
-    font-size: 0.72rem;
-    min-width: 100px;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  .tag-bar-track {
-    flex: 1;
-    height: 18px;
-    background: var(--paper-darker);
-    border-radius: 3px;
-    overflow: hidden;
-  }
-  .tag-bar-fill {
-    height: 100%;
-    border-radius: 3px;
-    transition: width 0.6s cubic-bezier(0.4,0,0.2,1);
-  }
-  .tag-bar-count {
-    font-family: 'DM Mono', monospace;
-    font-size: 0.7rem;
-    color: #8a7860;
-    min-width: 24px;
-    text-align: right;
-  }
-  .source-pie-list { display: flex; flex-direction: column; gap: 0.5rem; margin-bottom: 2rem; }
-  .source-pie-row {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-  }
-  .source-pie-icon { font-size: 1rem; width: 24px; text-align: center; }
-  .source-pie-label {
-    font-family: 'DM Mono', monospace;
-    font-size: 0.72rem;
-    min-width: 70px;
-    text-transform: capitalize;
-  }
-  .source-pie-track {
-    flex: 1;
-    height: 14px;
-    background: var(--paper-darker);
-    border-radius: 3px;
-    overflow: hidden;
-  }
-  .source-pie-fill {
-    height: 100%;
-    border-radius: 3px;
-    background: var(--teal);
-    transition: width 0.6s cubic-bezier(0.4,0,0.2,1);
-  }
-  .source-pie-count {
-    font-family: 'DM Mono', monospace;
-    font-size: 0.7rem;
-    color: #8a7860;
-    min-width: 32px;
-    text-align: right;
-  }
-
-  /* ——— TOAST ——— */
-  .toast {
-    position: fixed;
-    bottom: 2rem;
-    left: 50%;
-    transform: translateX(-50%) translateY(10px);
-    background: var(--ink);
-    color: var(--paper);
-    font-family: 'DM Mono', monospace;
-    font-size: 0.75rem;
-    padding: 0.6rem 1.4rem;
-    border-radius: 30px;
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity 0.2s, transform 0.2s;
-    z-index: 999;
-    white-space: nowrap;
-  }
-  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
-
-  /* ——— LAYOUT ——— */
-  .app-wrap {
-    position: relative;
-    z-index: 1;
-    max-width: 1300px;
-    margin: 0 auto;
-    padding: 2rem;
-    display: grid;
-    grid-template-columns: 260px 1fr;
-    gap: 2rem;
-    align-items: start;
-  }
-
-  /* ——— SIDEBAR ——— */
-  .sidebar {
-    position: sticky;
-    top: 80px;
-  }
-
-  .sidebar-section {
     margin-bottom: 1.5rem;
   }
 
-  .sidebar-label {
-    font-family: 'DM Mono', monospace;
-    font-size: 0.62rem;
-    letter-spacing: 0.15em;
-    text-transform: uppercase;
-    color: var(--amber);
-    margin-bottom: 0.6rem;
-    padding-bottom: 0.4rem;
-    border-bottom: 1px solid var(--paper-darker);
-  }
+  /* Left: countdown + meta */
+  .shift-left { flex: 1; min-width: 0; }
+  .shift-remaining-label { font-size: 12px; color: var(--text3); margin-bottom: 5px; letter-spacing: 0.04em; }
+  .shift-remaining { font-family: 'DM Mono', monospace; font-size: 60px; font-weight: 300; line-height: 1; letter-spacing: -2px; color: var(--text); }
+  .shift-remaining.overtime { color: var(--amber); }
 
-  .search-box {
-    width: 100%;
-    padding: 0.6rem 0.8rem;
-    font-family: 'Lora', serif;
-    font-size: 0.85rem;
-    border: 1.5px solid var(--paper-darker);
-    background: white;
-    border-radius: 3px;
-    outline: none;
-    color: var(--ink);
-    transition: border-color 0.15s;
-  }
-  .search-box:focus { border-color: var(--amber); }
-  .search-box::placeholder { color: #a89880; font-style: italic; }
+  .shift-meta { display: flex; flex-direction: column; gap: 7px; margin-top: 14px; }
+  .shift-meta-row { font-size: 13px; color: var(--text2); }
+  .shift-meta-row strong { color: var(--text); font-family: 'DM Mono', monospace; font-weight: 400; }
 
-  .tag-cloud {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.4rem;
-  }
-
-  .tag-pill {
-    font-family: 'DM Mono', monospace;
-    font-size: 0.68rem;
-    padding: 0.2rem 0.55rem;
-    border-radius: 20px;
-    cursor: pointer;
-    border: 1.5px solid currentColor;
-    transition: all 0.15s;
-    white-space: nowrap;
-    opacity: 0.7;
-  }
-  .tag-pill:hover, .tag-pill.active { opacity: 1; }
-  .tag-pill.active { color: white !important; }
-
-  .stats {
-    font-family: 'DM Mono', monospace;
-    font-size: 0.72rem;
-    color: #8a7860;
-    line-height: 1.8;
-  }
-  .stats b { color: var(--ink); }
-
-  .add-btn {
-    width: 100%;
-    padding: 0.75rem;
-    background: var(--ink);
-    color: var(--paper);
-    border: none;
-    font-family: 'Playfair Display', serif;
-    font-size: 1rem;
-    cursor: pointer;
-    border-radius: 3px;
-    transition: all 0.2s;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.5rem;
-  }
-  .add-btn:hover { background: var(--amber); transform: translateY(-1px); box-shadow: 0 4px 12px var(--shadow-deep); }
-
-  /* ——— MAIN AREA ——— */
-  .main-area { min-height: 80vh; }
-
-  .view { display: none; }
-  .view.active { display: block; }
-
-  /* ——— NOTES GRID ——— */
-  .notes-grid {
-    columns: 2;
-    column-gap: 1.5rem;
-  }
-
-  @media (max-width: 900px) {
-    .app-wrap { grid-template-columns: 1fr; }
-    .sidebar { position: static; }
-    .notes-grid { columns: 1; }
-  }
-
-  /* ——— NOTE CARD ——— */
-  .note-card {
-    break-inside: avoid;
-    margin-bottom: 1.5rem;
-    background: white;
-    border: 1.5px solid var(--paper-darker);
-    border-radius: 4px;
-    padding: 1.25rem;
-    box-shadow: 2px 3px 0 var(--paper-darker);
-    position: relative;
-    transition: transform 0.2s, box-shadow 0.2s;
-    animation: cardIn 0.3s ease both;
-  }
-  @keyframes cardIn {
-    from { opacity: 0; transform: translateY(8px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
-  .note-card:hover {
-    transform: translateY(-2px);
-    box-shadow: 3px 6px 0 var(--paper-darker), 0 8px 24px var(--shadow);
-  }
-
-  .card-corner {
-    position: absolute;
-    top: 0; right: 0;
-    width: 0; height: 0;
-    border-style: solid;
-    border-width: 0 28px 28px 0;
-    border-color: transparent var(--amber-pale) transparent transparent;
-  }
-
-  .card-image {
-    width: calc(100% + 2.5rem);
-    margin: -1.25rem -1.25rem 1rem;
-    border-radius: 3px 3px 0 0;
-    overflow: hidden;
-    max-height: 220px;
-  }
-  .card-image img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    display: block;
-  }
-
-  .card-content {
-    font-size: 0.92rem;
-    line-height: 1.7;
-    color: var(--ink);
-    margin-bottom: 0.85rem;
-    white-space: pre-wrap;
-    word-break: break-word;
-  }
-  .card-content:empty { display: none; }
-
-  .card-question {
-    font-family: 'DM Mono', monospace;
-    font-size: 0.73rem;
-    color: var(--teal);
-    margin-bottom: 0.6rem;
-    padding: 0.4rem 0.6rem;
-    border-left: 3px solid var(--teal);
-    background: rgba(42,124,124,0.05);
-    border-radius: 0 3px 3px 0;
-  }
-  .card-question::before { content: '? '; font-weight: 500; }
-
-  .card-tags {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.3rem;
-    margin-bottom: 0.75rem;
-  }
-
-  .card-meta {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-  }
-
-  .card-date {
-    font-family: 'DM Mono', monospace;
-    font-size: 0.63rem;
-    color: #a89880;
-  }
-
-  .card-actions {
-    display: flex;
-    gap: 0.4rem;
-    opacity: 0;
-    transition: opacity 0.15s;
-  }
-  .note-card:hover .card-actions { opacity: 1; }
-
-  .card-act-btn {
-    font-size: 0.75rem;
-    padding: 0.2rem 0.5rem;
-    border: 1px solid var(--paper-darker);
-    background: transparent;
-    cursor: pointer;
-    border-radius: 2px;
-    color: #8a7860;
-    font-family: 'DM Mono', monospace;
-    transition: all 0.15s;
-  }
-  .card-act-btn:hover { border-color: var(--amber); color: var(--amber); }
-  .card-act-btn.del:hover { border-color: var(--red); color: var(--red); }
-
-  /* ——— MODAL ——— */
-  .modal-overlay {
-    display: none;
-    position: fixed;
-    inset: 0;
-    background: rgba(26,20,16,0.6);
-    z-index: 200;
-    align-items: center;
-    justify-content: center;
-    padding: 1rem;
-  }
-  .modal-overlay.open { display: flex; }
-
-  .modal {
-    background: var(--paper);
-    border: 2px solid var(--ink);
-    border-radius: 4px;
-    padding: 2rem;
-    width: 100%;
-    max-width: 600px;
-    max-height: 90vh;
-    overflow-y: auto;
-    box-shadow: 6px 6px 0 var(--ink);
-    animation: modalIn 0.25s ease;
-  }
-  @keyframes modalIn {
-    from { opacity: 0; transform: scale(0.96) translateY(10px); }
-    to { opacity: 1; transform: scale(1) translateY(0); }
-  }
-
-  .modal-title {
-    font-family: 'Playfair Display', serif;
-    font-size: 1.4rem;
-    font-weight: 700;
-    margin-bottom: 1.5rem;
-    padding-bottom: 0.75rem;
-    border-bottom: 1.5px solid var(--paper-darker);
-  }
-
-  .field-group {
-    margin-bottom: 1.1rem;
-  }
-
-  .field-label {
-    display: block;
-    font-family: 'DM Mono', monospace;
-    font-size: 0.65rem;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: var(--amber);
-    margin-bottom: 0.35rem;
-  }
-
-  textarea, input[type="text"] {
-    width: 100%;
-    font-family: 'Lora', serif;
-    font-size: 0.9rem;
-    padding: 0.65rem 0.8rem;
-    border: 1.5px solid var(--paper-darker);
-    border-radius: 3px;
-    background: white;
-    color: var(--ink);
-    outline: none;
-    transition: border-color 0.15s;
-    resize: vertical;
-  }
-  textarea:focus, input[type="text"]:focus { border-color: var(--amber); }
-  textarea::placeholder, input[type="text"]::placeholder { color: #b0a090; font-style: italic; }
-
-  .tag-input-wrap {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.4rem;
-    padding: 0.5rem;
-    border: 1.5px solid var(--paper-darker);
-    border-radius: 3px;
-    background: white;
-    min-height: 44px;
-    align-items: center;
-    cursor: text;
-    transition: border-color 0.15s;
-  }
-  .tag-input-wrap:focus-within { border-color: var(--amber); }
-
-  .tag-input-wrap input {
-    border: none;
-    padding: 0.1rem 0.2rem;
-    font-size: 0.85rem;
-    flex: 1;
-    min-width: 80px;
-    background: transparent;
-    outline: none;
-    font-family: 'DM Mono', monospace;
-  }
-
-  .tag-chip {
-    font-family: 'DM Mono', monospace;
-    font-size: 0.68rem;
-    padding: 0.15rem 0.5rem;
-    border-radius: 20px;
-    color: white;
-    display: flex;
-    align-items: center;
-    gap: 0.3rem;
-    white-space: nowrap;
-  }
-  .tag-chip .rm { cursor: pointer; opacity: 0.7; font-size: 0.75rem; line-height: 1; }
-  .tag-chip .rm:hover { opacity: 1; }
-
-  .image-upload-area {
-    border: 2px dashed var(--paper-darker);
-    border-radius: 3px;
-    padding: 1.5rem;
-    text-align: center;
-    cursor: pointer;
-    transition: all 0.2s;
-    background: white;
-    position: relative;
-  }
-  .image-upload-area:hover, .image-upload-area.drag { border-color: var(--amber); background: var(--amber-pale); }
-  .image-upload-area input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
-  .image-upload-area p {
-    font-family: 'DM Mono', monospace;
-    font-size: 0.72rem;
-    color: #a89880;
-    pointer-events: none;
-  }
-
-  .image-preview {
-    margin-top: 0.75rem;
-    position: relative;
-    display: inline-block;
-  }
-  .image-preview img { max-height: 180px; max-width: 100%; border-radius: 3px; border: 1.5px solid var(--paper-darker); }
-  .image-preview .rm-img {
-    position: absolute;
-    top: -8px; right: -8px;
-    width: 22px; height: 22px;
-    background: var(--red);
-    color: white;
-    border: none;
-    border-radius: 50%;
-    cursor: pointer;
-    font-size: 0.75rem;
-    display: flex; align-items: center; justify-content: center;
-  }
-
-  .modal-actions {
-    display: flex;
-    gap: 0.75rem;
-    justify-content: flex-end;
-    margin-top: 1.5rem;
-    padding-top: 1rem;
-    border-top: 1px solid var(--paper-darker);
-  }
-
-  .btn-cancel {
-    padding: 0.6rem 1.2rem;
-    background: transparent;
-    border: 1.5px solid var(--paper-darker);
-    border-radius: 3px;
-    cursor: pointer;
-    font-family: 'DM Mono', monospace;
-    font-size: 0.75rem;
-    color: #8a7860;
-    transition: all 0.15s;
-  }
-  .btn-cancel:hover { border-color: var(--ink); color: var(--ink); }
-
-  .btn-save {
-    padding: 0.6rem 1.4rem;
-    background: var(--ink);
-    color: var(--paper);
-    border: 1.5px solid var(--ink);
-    border-radius: 3px;
-    cursor: pointer;
-    font-family: 'Playfair Display', serif;
-    font-size: 0.95rem;
-    transition: all 0.15s;
-  }
-  .btn-save:hover { background: var(--amber); border-color: var(--amber); }
-
-  /* ——— EMPTY STATE ——— */
-  .empty-state {
-    text-align: center;
-    padding: 4rem 2rem;
-    color: #a89880;
-  }
-  .empty-state .big-icon { font-size: 3rem; margin-bottom: 1rem; opacity: 0.5; }
-  .empty-state p { font-style: italic; font-size: 1rem; }
-
-  /* ——— FLASHCARD VIEW ——— */
-  .flashcard-view {
-    max-width: 680px;
-    margin: 0 auto;
-    padding: 1rem 0;
-  }
-
-  .flashcard-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 2rem;
-  }
-
-  .flashcard-header h2 {
-    font-family: 'Playfair Display', serif;
-    font-size: 1.3rem;
-    font-weight: 700;
-  }
-
-  .deck-progress {
-    font-family: 'DM Mono', monospace;
-    font-size: 0.75rem;
-    color: #8a7860;
-  }
-
-  .fc-progress-bar {
-    height: 3px;
-    background: var(--paper-darker);
-    border-radius: 3px;
-    margin-bottom: 2.5rem;
-    overflow: hidden;
-  }
-  .fc-progress-fill {
-    height: 100%;
-    background: var(--teal);
-    border-radius: 3px;
-    transition: width 0.4s ease;
-  }
-
-  .flashcard {
-    perspective: 1000px;
-    height: 340px;
-    cursor: pointer;
-    margin-bottom: 2rem;
-  }
-
-  .fc-inner {
-    width: 100%;
-    height: 100%;
-    transition: transform 0.55s cubic-bezier(0.4,0.2,0.2,1);
-    transform-style: preserve-3d;
-    position: relative;
-  }
-  .fc-inner.flipped { transform: rotateY(180deg); }
-
-  .fc-face {
-    position: absolute;
-    inset: 0;
-    backface-visibility: hidden;
-    border: 2px solid var(--ink);
-    border-radius: 6px;
+  /* Right: leave-at block */
+  .leave-block {
     display: flex;
     flex-direction: column;
-    align-items: center;
+    align-items: flex-end;
     justify-content: center;
-    padding: 2rem;
-    text-align: center;
-    box-shadow: 5px 5px 0 var(--ink);
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.25rem 1.5rem;
+    min-width: 160px;
+    text-align: right;
+    gap: 4px;
   }
-
-  .fc-front { background: var(--paper); }
-  .fc-back { background: var(--ink); color: var(--paper); transform: rotateY(180deg); }
-
-  .fc-label {
-    font-family: 'DM Mono', monospace;
-    font-size: 0.6rem;
-    letter-spacing: 0.15em;
+  .leave-label {
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.14em;
     text-transform: uppercase;
-    opacity: 0.5;
-    margin-bottom: 1rem;
+    color: var(--text3);
   }
-
-  .fc-question {
-    font-family: 'Playfair Display', serif;
-    font-size: 1.3rem;
-    font-style: italic;
-    line-height: 1.5;
-  }
-
-  .fc-answer {
-    font-family: 'Lora', serif;
-    font-size: 0.95rem;
-    line-height: 1.7;
-    white-space: pre-wrap;
-  }
-
-  .fc-answer-img {
-    max-height: 150px;
-    max-width: 100%;
-    border-radius: 4px;
-    margin-bottom: 1rem;
-    border: 2px solid rgba(255,255,255,0.2);
-  }
-
-  .fc-hint {
+  .leave-time {
     font-family: 'DM Mono', monospace;
-    font-size: 0.65rem;
-    opacity: 0.4;
-    margin-top: 1.5rem;
-    letter-spacing: 0.08em;
+    font-size: 52px;
+    font-weight: 400;
+    line-height: 1;
+    letter-spacing: -1px;
+    color: var(--green);
+    margin: 4px 0 2px;
   }
-
-  .fc-nav {
+  .leave-time.past { color: var(--amber); }
+  .leave-sub {
+    font-size: 11px;
+    color: var(--text3);
+  }
+  .leave-raw {
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+    font-size: 12px;
+    color: var(--text3);
     display: flex;
-    gap: 1rem;
-    justify-content: center;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 2px;
   }
-
-  .fc-nav-btn {
-    padding: 0.65rem 1.6rem;
+  .leave-raw-time {
     font-family: 'DM Mono', monospace;
-    font-size: 0.72rem;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    border: 1.5px solid var(--ink);
-    background: transparent;
-    cursor: pointer;
-    border-radius: 3px;
-    color: var(--ink);
-    transition: all 0.15s;
-  }
-  .fc-nav-btn:hover { background: var(--ink); color: var(--paper); }
-  .fc-nav-btn.correct { border-color: var(--teal); color: var(--teal); }
-  .fc-nav-btn.correct:hover { background: var(--teal); color: white; }
-  .fc-nav-btn.skip { border-color: var(--amber); color: var(--amber); }
-  .fc-nav-btn.skip:hover { background: var(--amber); color: white; }
-
-  .fc-session-end {
-    text-align: center;
-    padding: 3rem 2rem;
-  }
-  .fc-session-end h3 {
-    font-family: 'Playfair Display', serif;
-    font-size: 1.8rem;
-    margin-bottom: 1rem;
-  }
-  .fc-session-end p {
-    font-family: 'DM Mono', monospace;
-    font-size: 0.8rem;
-    color: #8a7860;
-    margin-bottom: 2rem;
-  }
-  .fc-score {
-    font-family: 'Playfair Display', serif;
-    font-size: 3rem;
-    color: var(--teal);
-    font-weight: 700;
-    margin-bottom: 0.5rem;
+    font-size: 16px;
+    color: var(--text2);
   }
 
-  .no-flashcards {
-    text-align: center;
-    padding: 4rem 2rem;
-    color: #a89880;
-    font-style: italic;
+  /* Progress */
+  .progress-track { height: 4px; background: var(--bg4); border-radius: 99px; overflow: hidden; margin-bottom: 6px; }
+  .progress-fill { height: 100%; background: var(--green); border-radius: 99px; transition: width 0.8s ease; }
+  .progress-fill.over { background: var(--amber); }
+  .progress-label { font-size: 12px; color: var(--text3); text-align: right; font-family: 'DM Mono', monospace; }
+
+  .live-pill { display: inline-flex; align-items: center; gap: 6px; background: var(--green-bg); border: 1px solid var(--green-dim); color: var(--green); font-size: 11px; font-weight: 500; padding: 4px 10px; border-radius: 99px; letter-spacing: 0.08em; }
+  .live-dot { width: 6px; height: 6px; background: var(--green); border-radius: 50%; animation: blink 1.4s infinite; }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.2} }
+
+  /* History */
+  .history-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  .history-table th { text-align: left; font-size: 10px; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text3); padding: 0 10px 10px; border-bottom: 1px solid var(--border); }
+  .history-table td { padding: 11px 10px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+  .history-table tr:last-child td { border-bottom: none; }
+  .history-table tr:hover td { background: var(--bg3); }
+  .mono { font-family: 'DM Mono', monospace; font-weight: 400; }
+  .tag { display: inline-block; font-size: 11px; padding: 2px 8px; border-radius: 99px; font-weight: 500; }
+  .tag-green { background: var(--green-bg); color: var(--green); border: 1px solid var(--green-dim); }
+  .tag-red { background: var(--red-bg); color: var(--red); border: 1px solid var(--red-dim); }
+  .tag-amber { background: var(--amber-bg); color: var(--amber); border: 1px solid var(--amber-dim); }
+  .del-btn { background: none; border: none; cursor: pointer; color: var(--text3); font-size: 16px; padding: 2px 6px; border-radius: 4px; transition: all 0.1s; }
+  .del-btn:hover { color: var(--red); background: var(--red-bg); }
+  .empty-history { text-align: center; color: var(--text3); padding: 2.5rem 0; font-size: 14px; }
+
+  /* Modal */
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.7); display: none; align-items: center; justify-content: center; z-index: 100; backdrop-filter: blur(2px); }
+  .modal-overlay.open { display: flex; }
+  .modal { background: var(--bg2); border: 1px solid var(--border2); border-radius: var(--radius); padding: 2rem; width: 360px; max-width: 90vw; }
+  .modal h3 { font-size: 16px; font-weight: 500; margin-bottom: 6px; }
+  .modal p { font-size: 13px; color: var(--text2); margin-bottom: 1.5rem; }
+  .modal-row { display: flex; gap: 10px; justify-content: flex-end; }
+  .modal-field { margin-bottom: 1.25rem; }
+  .modal-field label { display: block; font-size: 12px; color: var(--text2); margin-bottom: 6px; }
+  .modal-field input { width: 100%; background: var(--bg3); border: 1px solid var(--border2); border-radius: var(--radius-sm); color: var(--text); font-family: 'DM Mono', monospace; font-size: 18px; padding: 10px 12px; outline: none; transition: border-color 0.15s; }
+  .modal-field input:focus { border-color: var(--green); }
+  .modal-field small { font-size: 12px; color: var(--text3); margin-top: 4px; display: block; }
+
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+  @media (max-width: 700px) {
+    .app-shell { grid-template-columns: 1fr; grid-template-rows: auto auto 1fr; }
+    .sidebar { grid-row: auto; border-right: none; border-bottom: 1px solid var(--border); padding: 1.25rem; flex-direction: row; flex-wrap: wrap; gap: 1rem; }
+    .shift-hero { flex-direction: column; }
+    .leave-block { align-items: flex-start; text-align: left; min-width: 0; width: 100%; }
+    .leave-raw { align-items: flex-start; }
+    .main { padding: 1rem; }
   }
-  .no-flashcards a { color: var(--amber); cursor: pointer; text-decoration: underline; }
 </style>
 </head>
 <body>
 
-<header>
-  <div class="logo">Field <span>Notes</span></div>
-  <nav class="header-nav">
-    <button class="nav-btn active" id="btn-browse" onclick="showView('browse')">Browse</button>
-    <button class="nav-btn flash-btn" id="btn-flashcard" onclick="showView('flashcard')">⚡ Flashcards</button>
-    <button class="nav-btn stats-btn" id="btn-stats" onclick="showView('stats')">◎ Stats</button>
-    <button class="nav-btn export-btn" onclick="exportNotes()" title="Export all notes to a JSON file">↑ Export</button>
-    <button class="nav-btn import-btn" onclick="document.getElementById('import-input').click()" title="Import notes from a JSON file">↓ Import</button>
-    <input type="file" id="import-input" accept=".json" style="display:none" onchange="importNotes(this)">
-  </nav>
-</header>
+<div class="app-shell">
 
-<div class="app-wrap">
-  <!-- SIDEBAR -->
   <aside class="sidebar">
+    <div class="logo">Shift<span>.</span>log</div>
+
     <div class="sidebar-section">
-      <button class="add-btn" onclick="openModal()">+ New Note</button>
+      <div class="sidebar-label">Settings</div>
+      <div class="setting-row">
+        <label>Workday (h)</label>
+        <input type="number" id="cfg-hours" value="8" min="1" max="24" step="0.5">
+      </div>
     </div>
 
     <div class="sidebar-section">
-      <div class="sidebar-label">Search</div>
-      <input class="search-box" type="text" id="search-input" placeholder="Search notes…" oninput="renderCards()">
+      <div class="sidebar-label">Balance</div>
+      <div class="surplus-display">
+        <div class="s-label">Surplus / deficit</div>
+        <div class="s-value zero" id="sb-value">+0:00</div>
+        <div class="s-sub" id="sb-sub">balanced</div>
+      </div>
+      <button class="sidebar-btn" onclick="openEditSurplus()">✎ &nbsp;Edit balance manually</button>
+      <button class="sidebar-btn" onclick="openLunchModal()">🍽 &nbsp;Log lunch break</button>
     </div>
 
-    <div class="sidebar-section">
-      <div class="sidebar-label">Filter by tag</div>
-      <div class="tag-cloud" id="tag-cloud"></div>
-    </div>
-
-    <div class="sidebar-section">
-      <div class="sidebar-label">Stats</div>
-      <div class="stats" id="stats-area"></div>
+    <div style="margin-top: auto;">
+      <button class="sidebar-btn" onclick="document.getElementById('history-card').scrollIntoView({behavior:'smooth'})">↓ &nbsp;View history</button>
     </div>
   </aside>
 
-  <!-- MAIN -->
-  <main class="main-area">
-    <!-- BROWSE VIEW -->
-    <div class="view active" id="view-browse">
-      <div class="notes-grid" id="notes-grid"></div>
-      <div class="empty-state" id="empty-state" style="display:none">
-        <div class="big-icon">📋</div>
-        <p>No notes yet. Add your first one!</p>
+  <header class="topbar">
+    <span class="topbar-date" id="today-date-label">—</span>
+    <span class="live-pill" id="live-pill" style="display:none;"><span class="live-dot"></span> LIVE</span>
+  </header>
+
+  <main class="main">
+
+    <div class="card">
+      <div class="card-title">Today</div>
+
+      <div id="arrival-section">
+        <div class="arrival-row">
+          <input class="time-input" type="text" id="arrival-input" placeholder="08:30" maxlength="5" autocomplete="off">
+          <button class="btn btn-green" onclick="startShift()">Clock in</button>
+          <button class="btn btn-ghost" onclick="useNow()">Use current time</button>
+        </div>
+        <div class="err-msg" id="arrival-err">Enter a valid time like 08:30</div>
+      </div>
+
+      <div class="shift-active" id="shift-active">
+        <div class="shift-hero">
+
+          <!-- Left: countdown + meta -->
+          <div class="shift-left">
+            <div class="shift-remaining-label" id="remaining-label">Remaining (balance-adjusted)</div>
+            <div class="shift-remaining" id="remaining-big">--:--</div>
+            <div class="shift-meta">
+              <div class="shift-meta-row">Clocked in &nbsp;<strong id="meta-in">--:--</strong></div>
+              <div class="shift-meta-row">Elapsed &nbsp;<strong id="meta-elapsed">--:--</strong></div>
+              <div class="shift-meta-row">Raw shift remaining &nbsp;<strong id="meta-adj">--:--</strong></div>
+            </div>
+          </div>
+
+          <!-- Right: leave-at -->
+          <div class="leave-block">
+            <div class="leave-label">Leave at</div>
+            <div class="leave-time" id="leave-at">--:--</div>
+            <div class="leave-sub">balance-adjusted</div>
+            <div class="leave-raw">
+              <span>Raw shift end</span>
+              <span class="leave-raw-time" id="meta-end">--:--</span>
+            </div>
+          </div>
+
+        </div>
+
+        <div class="progress-track"><div class="progress-fill" id="prog-fill" style="width:0%"></div></div>
+        <div class="progress-label" id="prog-label">0%</div>
+
+        <div style="margin-top:1.25rem; display:flex; gap:10px; flex-wrap:wrap;">
+          <button class="btn btn-red" onclick="stopShift()">⏹ &nbsp;Stop working</button>
+          <button class="btn btn-ghost" onclick="cancelShift()">Cancel / reset</button>
+        </div>
       </div>
     </div>
 
-    <!-- FLASHCARD VIEW -->
-    <div class="view" id="view-flashcard">
-      <div class="flashcard-view">
-        <div class="flashcard-header">
-          <h2>Flashcard Deck</h2>
-          <span class="deck-progress" id="deck-progress"></span>
-        </div>
-        <div class="fc-progress-bar"><div class="fc-progress-fill" id="fc-progress-fill" style="width:0%"></div></div>
-        <div id="fc-content"></div>
-      </div>
+    <div class="card" id="history-card">
+      <div class="card-title" style="margin-bottom:0.75rem;">History</div>
+      <div id="history-body"></div>
     </div>
-    <!-- STATS VIEW -->
-    <div class="view" id="view-stats">
-      <div id="stats-view-content"></div>
-    </div>
+
   </main>
 </div>
 
-<!-- ADD/EDIT MODAL -->
-<div class="modal-overlay" id="modal-overlay" onclick="overlayClick(event)">
+<!-- Stop modal -->
+<div class="modal-overlay" id="modal-stop">
   <div class="modal">
-    <div class="modal-title" id="modal-title">New Note</div>
-
-    <div class="field-group">
-      <label class="field-label">Content</label>
-      <textarea id="f-content" rows="5" placeholder="Write your note here… a fun fact, a concept, anything worth remembering."></textarea>
+    <h3>Stop working?</h3>
+    <p id="modal-stop-msg">This will log your shift and update your balance.</p>
+    <div class="modal-row">
+      <button class="btn btn-ghost" onclick="closeModal('modal-stop')">Keep going</button>
+      <button class="btn btn-red" onclick="confirmStop()">Yes, stop</button>
     </div>
+  </div>
+</div>
 
-    <div class="field-group">
-      <label class="field-label">Image (optional)</label>
-      <div class="image-upload-area" id="upload-area" ondragover="dragOver(event)" ondragleave="dragLeave(event)" ondrop="dropImg(event)">
-        <input type="file" accept="image/*" id="img-input" onchange="handleImgFile(this.files[0])">
-        <p>📷 Click to upload or drag an image here</p>
-      </div>
-      <div class="image-preview" id="img-preview" style="display:none">
-        <img id="preview-img" src="" alt="Preview">
-        <button class="rm-img" onclick="removeImage()" title="Remove">✕</button>
-      </div>
+<!-- Edit surplus modal -->
+<div class="modal-overlay" id="modal-surplus">
+  <div class="modal">
+    <h3>Edit balance</h3>
+    <div class="modal-field">
+      <label>Balance in minutes (negative = deficit)</label>
+      <input type="number" id="surplus-input" placeholder="e.g. -30">
+      <small>Current: <span id="surplus-current-label">0</span> min</small>
     </div>
-
-    <div class="field-group">
-      <label class="field-label">Tags</label>
-      <div class="tag-input-wrap" id="tag-input-wrap" onclick="document.getElementById('tag-text').focus()">
-        <input type="text" id="tag-text" placeholder="Type tag + Enter" onkeydown="tagKeyDown(event)" oninput="tagInput(event)">
-      </div>
+    <div class="modal-row">
+      <button class="btn btn-ghost" onclick="closeModal('modal-surplus')">Cancel</button>
+      <button class="btn btn-green" onclick="saveSurplus()">Save</button>
     </div>
+  </div>
+</div>
 
-    <div class="field-group source-group">
-      <label class="field-label">Source (optional)</label>
-      <div class="source-row">
-        <div class="source-type-btns" id="source-type-btns">
-          <button type="button" class="src-btn" data-type="website" onclick="selectSourceType('website')">🌐 Website</button>
-          <button type="button" class="src-btn" data-type="book" onclick="selectSourceType('book')">📖 Book</button>
-          <button type="button" class="src-btn" data-type="paper" onclick="selectSourceType('paper')">📄 Paper</button>
-          <button type="button" class="src-btn" data-type="other" onclick="selectSourceType('other')">• Other</button>
-        </div>
-        <input type="text" id="f-source-name" placeholder="Source name, URL, author…" style="margin-top:0.5rem">
-      </div>
+<!-- Delete modal -->
+<div class="modal-overlay" id="modal-delete">
+  <div class="modal">
+    <h3>Delete entry?</h3>
+    <p>This will remove the log and reverse its effect on your balance.</p>
+    <div class="modal-row">
+      <button class="btn btn-ghost" onclick="closeModal('modal-delete')">Cancel</button>
+      <button class="btn btn-red" onclick="confirmDelete()">Delete</button>
     </div>
+  </div>
+</div>
 
-    <div class="field-group">
-      <label class="field-label">Flashcard Question (optional)</label>
-      <input type="text" id="f-question" placeholder="e.g. What is the speed of light?">
+
+<!-- Lunch modal -->
+<div class="modal-overlay" id="modal-lunch">
+  <div class="modal">
+    <h3>Log lunch break</h3>
+    <div class="modal-field">
+      <label>Lunch duration in minutes</label>
+      <input type="number" id="lunch-input" placeholder="e.g. 45" min="1" max="480">
+      <small>This will be subtracted from your balance (added to deficit).</small>
     </div>
-
-    <div class="modal-actions">
-      <button class="btn-cancel" onclick="closeModal()">Cancel</button>
-      <button class="btn-save" onclick="saveNote()">Save Note</button>
+    <div class="modal-row">
+      <button class="btn btn-ghost" onclick="closeModal('modal-lunch')">Cancel</button>
+      <button class="btn btn-green" onclick="saveLunch()">Add to deficit</button>
     </div>
   </div>
 </div>
 
 <script>
-// ——— STATE ———
-let notes = JSON.parse(localStorage.getItem('fieldnotes') || localStorage.getItem('factoids') || '[]');
-let editingId = null;
-let currentTags = [];
-let currentImage = null; // base64
-let currentSourceType = null;
-let activeTagFilter = null;
+let state = {
+  workdayMinutes: 480,
+  surplusMinutes: 0,
+  activeShift: null,
+  history: []
+};
+let ticker = null;
+let pendingDeleteIndex = null;
+let pendingStopMinutes = null;
 
-// Flashcard state
-let deck = [];
-let deckIndex = 0;
-let deckFlipped = false;
-let sessionCorrect = 0;
-let sessionTotal = 0;
-
-// Tag color palette
-const TAG_PALETTE = ['#2a7c7c','#c8832a','#7c2a6a','#2a5c7c','#6a7c2a','#7c4a2a','#3a6a8a','#8a3a3a'];
-const tagColorMap = {};
-
-function getTagColor(tag) {
-  if (!tagColorMap[tag]) {
-    const keys = Object.keys(tagColorMap);
-    tagColorMap[tag] = TAG_PALETTE[keys.length % TAG_PALETTE.length];
-  }
-  return tagColorMap[tag];
+function save() { localStorage.setItem('shiftlog_v2', JSON.stringify(state)); }
+function load() {
+  const raw = localStorage.getItem('shiftlog_v2');
+  if (raw) { try { state = JSON.parse(raw); } catch(e) {} }
+  document.getElementById('cfg-hours').value = (state.workdayMinutes / 60).toString();
 }
 
-function save() {
-  localStorage.setItem('fieldnotes', JSON.stringify(notes));
+document.getElementById('cfg-hours').addEventListener('change', () => {
+  const v = parseFloat(document.getElementById('cfg-hours').value);
+  if (!isNaN(v) && v > 0) { state.workdayMinutes = Math.round(v * 60); save(); tick(); }
+});
+
+function pad(n) { return String(Math.abs(Math.floor(n))).padStart(2, '0'); }
+function minToHHMM(m) { return pad(m / 60) + ':' + pad(m % 60); }
+function clockTime(m) {
+  // convert total minutes to a wall-clock HH:MM (wraps at 24h)
+  const t = ((m % 1440) + 1440) % 1440;
+  return pad(t / 60) + ':' + pad(t % 60);
+}
+function signedHHMM(m) { return (m < 0 ? '−' : '+') + minToHHMM(Math.abs(m)); }
+function parseHHMM(s) {
+  const m = s.trim().match(/^(\d{1,2}):(\d{2})$/);
+  if (!m) return null;
+  const h = parseInt(m[1]), min = parseInt(m[2]);
+  if (h > 23 || min > 59) return null;
+  return h * 60 + min;
+}
+function nowMinutes() { const n = new Date(); return n.getHours() * 60 + n.getMinutes(); }
+function todayStr() { return new Date().toISOString().slice(0, 10); }
+function formatDate(iso) { return new Date(iso + 'T00:00:00').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }); }
+function todayFull() { return new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }); }
+
+function updateSurplusUI() {
+  const el = document.getElementById('sb-value');
+  const sub = document.getElementById('sb-sub');
+  const m = state.surplusMinutes;
+  el.textContent = signedHHMM(m);
+  el.className = 's-value ' + (m > 0 ? 'pos' : m < 0 ? 'neg' : 'zero');
+  sub.textContent = m > 0 ? 'ahead of schedule' : m < 0 ? 'behind schedule' : 'balanced';
+  // also update leave-at if shift is active
+  if (state.activeShift) updateLeaveAt();
 }
 
-function uid() {
-  return Date.now().toString(36) + Math.random().toString(36).slice(2);
+function updateLeaveAt() {
+  const arr = state.activeShift.arrivalMinutes;
+  // raw end = arrival + workday
+  const rawEnd = arr + state.workdayMinutes;
+  // adjusted end = arrival + workday - surplus (surplus lets you leave sooner)
+  const adjEnd = rawEnd - state.surplusMinutes;
+  const leaveEl = document.getElementById('leave-at');
+  leaveEl.textContent = clockTime(adjEnd);
+  const now = nowMinutes();
+  leaveEl.className = 'leave-time' + (now > adjEnd ? ' past' : '');
+  document.getElementById('meta-end').textContent = clockTime(rawEnd);
 }
 
-// ——— VIEWS ———
-function showView(v) {
-  document.querySelectorAll('.view').forEach(el => el.classList.remove('active'));
-  document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('active'));
-  document.getElementById('view-' + v).classList.add('active');
-  document.getElementById('btn-' + v).classList.add('active');
-  if (v === 'flashcard') initFlashcards();
-  if (v === 'stats') renderStatsView();
+function useNow() {
+  const n = new Date();
+  document.getElementById('arrival-input').value = pad(n.getHours()) + ':' + pad(n.getMinutes());
 }
-
-// ——— RENDER CARDS ———
-function getAllTags() {
-  const set = new Set();
-  notes.forEach(f => (f.tags || []).forEach(t => set.add(t)));
-  return [...set];
-}
-
-function renderTagCloud() {
-  const cloud = document.getElementById('tag-cloud');
-  const tags = getAllTags();
-  if (!tags.length) { cloud.innerHTML = '<span style="font-size:0.75rem;color:#b0a090;font-style:italic;">No tags yet</span>'; return; }
-  cloud.innerHTML = tags.map(t => {
-    const color = getTagColor(t);
-    const active = activeTagFilter === t ? 'active' : '';
-    return `<span class="tag-pill ${active}" style="color:${color};border-color:${color};${active ? 'background:'+color : ''}" onclick="filterTag('${t}')">#${t}</span>`;
-  }).join('');
-}
-
-function filterTag(t) {
-  activeTagFilter = activeTagFilter === t ? null : t;
-  renderTagCloud();
-  renderCards();
-}
-
-function renderCards() {
-  const grid = document.getElementById('notes-grid');
-  const empty = document.getElementById('empty-state');
-  const search = document.getElementById('search-input').value.toLowerCase().trim();
-
-  let filtered = notes.filter(f => {
-    const matchesTag = !activeTagFilter || (f.tags || []).includes(activeTagFilter);
-    const matchesSearch = !search ||
-      (f.content || '').toLowerCase().includes(search) ||
-      (f.question || '').toLowerCase().includes(search) ||
-      (f.tags || []).some(t => t.toLowerCase().includes(search));
-    return matchesTag && matchesSearch;
-  });
-
-  if (!filtered.length) {
-    grid.innerHTML = '';
-    empty.style.display = 'block';
-  } else {
-    empty.style.display = 'none';
-    grid.innerHTML = filtered.slice().reverse().map(cardHTML).join('');
-  }
-
-  renderStats();
-}
-
-function cardHTML(f) {
-  const tags = (f.tags || []).map(t => {
-    const c = getTagColor(t);
-    return `<span class="tag-pill" style="color:${c};border-color:${c};font-size:0.63rem;padding:0.15rem 0.45rem">#${t}</span>`;
-  }).join('');
-
-  const imgHtml = f.image ? `<div class="card-image"><img src="${f.image}" alt=""></div>` : '';
-  const qHtml = f.question ? `<div class="card-question">${esc(f.question)}</div>` : '';
-  const date = new Date(f.created).toLocaleDateString('en-GB', {day:'numeric',month:'short',year:'numeric'});
-  const srcIcons = {website:'🌐',book:'📖',paper:'📄',other:'•'};
-  const srcHtml = (f.sourceType || f.sourceName) ? `<div class="card-source">
-    ${f.sourceType ? `<span class="card-source-type">${srcIcons[f.sourceType]||''} ${f.sourceType}</span>` : ''}
-    ${f.sourceName ? `<span>${esc(f.sourceName)}</span>` : ''}
-  </div>` : '';
-
-  return `<div class="note-card" id="card-${f.id}">
-    <div class="card-corner"></div>
-    ${imgHtml}
-    ${qHtml}
-    <div class="card-content">${esc(f.content || '')}</div>
-    ${srcHtml}
-    <div class="card-tags">${tags}</div>
-    <div class="card-meta">
-      <span class="card-date">${date}</span>
-      <div class="card-actions">
-        <button class="card-act-btn" onclick="editNote('${f.id}')">edit</button>
-        <button class="card-act-btn del" onclick="deleteNote('${f.id}')">del</button>
-      </div>
-    </div>
-  </div>`;
-}
-
-function esc(s) {
-  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-}
-
-function renderStats() {
-  const el = document.getElementById('stats-area');
-  const withQ = notes.filter(f => f.question).length;
-  const allTags = getAllTags();
-  el.innerHTML = `<b>${notes.length}</b> notes<br><b>${allTags.length}</b> tags<br><b>${withQ}</b> flashcard${withQ !== 1 ? 's' : ''}`;
-}
-
-// ——— MODAL ———
-function openModal(id) {
-  editingId = id || null;
-  currentTags = [];
-  currentImage = null;
-  currentSourceType = null;
-
-  document.getElementById('modal-title').textContent = id ? 'Edit Note' : 'New Note';
-  document.getElementById('f-content').value = '';
-  document.getElementById('f-question').value = '';
-  document.getElementById('f-source-name').value = '';
-  document.getElementById('tag-text').value = '';
-  document.getElementById('img-preview').style.display = 'none';
-  document.getElementById('preview-img').src = '';
-  document.getElementById('img-input').value = '';
-  document.querySelectorAll('.src-btn').forEach(b => b.classList.remove('active'));
-  renderTagChips();
-
-  if (id) {
-    const f = notes.find(x => x.id === id);
-    if (f) {
-      document.getElementById('f-content').value = f.content || '';
-      document.getElementById('f-question').value = f.question || '';
-      document.getElementById('f-source-name').value = f.sourceName || '';
-      currentTags = [...(f.tags || [])];
-      renderTagChips();
-      if (f.sourceType) {
-        currentSourceType = f.sourceType;
-        const btn = document.querySelector(`.src-btn[data-type="${f.sourceType}"]`);
-        if (btn) btn.classList.add('active');
-      }
-      if (f.image) {
-        currentImage = f.image;
-        document.getElementById('preview-img').src = f.image;
-        document.getElementById('img-preview').style.display = 'inline-block';
-      }
-    }
-  }
-
-  document.getElementById('modal-overlay').classList.add('open');
-}
-
-function closeModal() {
-  document.getElementById('modal-overlay').classList.remove('open');
-}
-
-function overlayClick(e) {
-  if (e.target === document.getElementById('modal-overlay')) closeModal();
-}
-
-function saveNote() {
-  const content = document.getElementById('f-content').value.trim();
-  const question = document.getElementById('f-question').value.trim();
-  const sourceName = document.getElementById('f-source-name').value.trim();
-  const sourceType = currentSourceType;
-
-  if (!content && !currentImage) {
-    alert('Please add some content or an image.');
-    return;
-  }
-
-  if (editingId) {
-    const idx = notes.findIndex(x => x.id === editingId);
-    if (idx !== -1) {
-      notes[idx] = { ...notes[idx], content, question, tags: [...currentTags], image: currentImage, sourceType, sourceName };
-    }
-  } else {
-    notes.push({ id: uid(), content, question, tags: [...currentTags], image: currentImage, sourceType, sourceName, created: Date.now() });
-  }
-
+function startShift() {
+  const v = document.getElementById('arrival-input').value;
+  const parsed = parseHHMM(v);
+  const err = document.getElementById('arrival-err');
+  if (parsed === null) { err.style.display = 'block'; return; }
+  err.style.display = 'none';
+  state.activeShift = { arrivalMinutes: parsed, date: todayStr() };
   save();
-  closeModal();
-  renderAll();
+  showActiveShift();
 }
-
-function editNote(id) { openModal(id); }
-
-function deleteNote(id) {
-  if (!confirm('Delete this note?')) return;
-  notes = notes.filter(f => f.id !== id);
+function cancelShift() {
+  state.activeShift = null;
   save();
-  renderAll();
+  stopTicker();
+  hideActiveShift();
 }
 
-// ——— TAG INPUT ———
-function tagKeyDown(e) {
-  const inp = document.getElementById('tag-text');
-  if ((e.key === 'Enter' || e.key === ',') && inp.value.trim()) {
-    e.preventDefault();
-    addTag(inp.value.trim().replace(/,/g,''));
-    inp.value = '';
-  } else if (e.key === 'Backspace' && !inp.value && currentTags.length) {
-    currentTags.pop();
-    renderTagChips();
-  }
+function showActiveShift() {
+  document.getElementById('arrival-section').style.display = 'none';
+  document.getElementById('shift-active').style.display = 'block';
+  document.getElementById('live-pill').style.display = 'inline-flex';
+  document.getElementById('meta-in').textContent = minToHHMM(state.activeShift.arrivalMinutes);
+  updateLeaveAt();
+  tick();
+  ticker = setInterval(tick, 15000);
 }
-
-function tagInput(e) {
-  const val = e.target.value;
-  if (val.endsWith(',') || val.endsWith(' ')) {
-    const tag = val.replace(/[, ]/g,'').trim();
-    if (tag) { addTag(tag); e.target.value = ''; }
-  }
+function hideActiveShift() {
+  document.getElementById('arrival-section').style.display = 'block';
+  document.getElementById('shift-active').style.display = 'none';
+  document.getElementById('live-pill').style.display = 'none';
+  document.getElementById('arrival-input').value = '';
 }
+function stopTicker() { if (ticker) { clearInterval(ticker); ticker = null; } }
 
-function addTag(t) {
-  t = t.toLowerCase().replace(/[^a-z0-9_-]/g,'');
-  if (t && !currentTags.includes(t)) {
-    currentTags.push(t);
-    getTagColor(t);
-    renderTagChips();
-  }
-}
+function tick() {
+  if (!state.activeShift) return;
+  const now = nowMinutes();
+  const elapsed = now - state.activeShift.arrivalMinutes;
+  const remaining = state.workdayMinutes - elapsed;
+  const adjRemaining = remaining - state.surplusMinutes;
+  const pct = Math.min(100, Math.max(0, (elapsed / state.workdayMinutes) * 100));
 
-function removeTag(t) {
-  currentTags = currentTags.filter(x => x !== t);
-  renderTagChips();
-}
-
-function renderTagChips() {
-  const wrap = document.getElementById('tag-input-wrap');
-  const inp = document.getElementById('tag-text');
-  // Remove only chip elements, leave the input untouched to preserve focus
-  wrap.querySelectorAll('.tag-chip').forEach(el => el.remove());
-  currentTags.forEach(t => {
-    const c = getTagColor(t);
-    const chip = document.createElement('span');
-    chip.className = 'tag-chip';
-    chip.style.background = c;
-    chip.innerHTML = `#${t} <span class="rm" onclick="removeTag('${t}')">✕</span>`;
-    wrap.insertBefore(chip, inp);
-  });
-}
-
-// ——— IMAGE UPLOAD ———
-function handleImgFile(file) {
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = e => {
-    currentImage = e.target.result;
-    document.getElementById('preview-img').src = currentImage;
-    document.getElementById('img-preview').style.display = 'inline-block';
-  };
-  reader.readAsDataURL(file);
-}
-
-function removeImage() {
-  currentImage = null;
-  document.getElementById('img-preview').style.display = 'none';
-  document.getElementById('preview-img').src = '';
-  document.getElementById('img-input').value = '';
-}
-
-function dragOver(e) { e.preventDefault(); document.getElementById('upload-area').classList.add('drag'); }
-function dragLeave(e) { document.getElementById('upload-area').classList.remove('drag'); }
-function dropImg(e) {
-  e.preventDefault();
-  document.getElementById('upload-area').classList.remove('drag');
-  const file = e.dataTransfer.files[0];
-  if (file && file.type.startsWith('image/')) handleImgFile(file);
-}
-
-// ——— FLASHCARDS ———
-function initFlashcards(force) {
-  const eligible = notes.filter(f => f.question && f.question.trim());
-  if (force || deck.length === 0) {
-    deck = eligible.sort(() => Math.random() - 0.5);
-    deckIndex = 0;
-    deckFlipped = false;
-    sessionCorrect = 0;
-    sessionTotal = deck.length;
+  const remEl = document.getElementById('remaining-big');
+  const labEl = document.getElementById('remaining-label');
+  if (adjRemaining >= 0) {
+    remEl.textContent = minToHHMM(adjRemaining);
+    remEl.className = 'shift-remaining';
+    labEl.textContent = 'Remaining (balance-adjusted)';
   } else {
-    // Always refresh the deck list in case notes changed, but keep position
-    deck = eligible.sort(() => Math.random() - 0.5);
-    sessionTotal = deck.length;
-    if (deckIndex >= deck.length) deckIndex = 0;
-  }
-  renderFlashcard();
-}
-
-function renderFlashcard() {
-  const el = document.getElementById('fc-content');
-  const prog = document.getElementById('deck-progress');
-  const fill = document.getElementById('fc-progress-fill');
-
-  if (!deck.length) {
-    el.innerHTML = `<div class="no-flashcards">
-      <p>No flashcards yet! Add a <b>question</b> to any note to include it in the deck.</p>
-      <p style="margin-top:1rem"><a onclick="showView('browse')">← Back to browse</a></p>
-    </div>`;
-    prog.textContent = '';
-    fill.style.width = '0%';
-    return;
+    remEl.textContent = '+' + minToHHMM(-adjRemaining);
+    remEl.className = 'shift-remaining overtime';
+    labEl.textContent = 'Past adjusted end';
   }
 
-  if (deckIndex >= deck.length) {
-    // Session end
-    prog.textContent = 'Complete!';
-    fill.style.width = '100%';
-    const pct = Math.round((sessionCorrect / sessionTotal) * 100);
-    el.innerHTML = `<div class="fc-session-end">
-      <div class="fc-score">${pct}%</div>
-      <h3>Session Complete!</h3>
-      <p>${sessionCorrect} of ${sessionTotal} cards marked correct</p>
-      <button class="fc-nav-btn" onclick="initFlashcards(true)">Shuffle & Restart</button>
-    </div>`;
-    return;
+  const adjEl = document.getElementById('meta-adj');
+  if (remaining >= 0) {
+    adjEl.textContent = minToHHMM(remaining);
+    adjEl.style.color = 'var(--text)';
+  } else {
+    adjEl.textContent = '+' + minToHHMM(-remaining) + ' OT';
+    adjEl.style.color = 'var(--amber)';
   }
 
-  const f = deck[deckIndex];
-  const done = deckIndex;
-  const total = sessionTotal;
-  prog.textContent = `${done + 1} / ${total}`;
-  fill.style.width = ((done / total) * 100) + '%';
+  // keep leave-at up to date (past styling)
+  updateLeaveAt();
 
-  const imgBack = f.image ? `<img class="fc-answer-img" src="${f.image}" alt="">` : '';
-  const answerText = f.content ? `<div class="fc-answer">${esc(f.content)}</div>` : '';
-
-  el.innerHTML = `
-    <div class="flashcard" onclick="flipCard()" id="flashcard">
-      <div class="fc-inner" id="fc-inner">
-        <div class="fc-face fc-front">
-          <div class="fc-label">Question</div>
-          <div class="fc-question">${esc(f.question)}</div>
-          <div class="fc-hint">click to reveal</div>
-        </div>
-        <div class="fc-face fc-back">
-          <div class="fc-label" style="color:rgba(245,240,232,0.5)">Answer</div>
-          ${imgBack}
-          ${answerText}
-        </div>
-      </div>
-    </div>
-    <div class="fc-nav" id="fc-nav" style="opacity:0;pointer-events:none;transition:opacity 0.3s">
-      <button class="fc-nav-btn skip" onclick="nextCard(false)">Skip</button>
-      <button class="fc-nav-btn correct" onclick="nextCard(true)">Got it ✓</button>
-    </div>
-  `;
-  deckFlipped = false;
+  document.getElementById('meta-elapsed').textContent = minToHHMM(elapsed);
+  const fill = document.getElementById('prog-fill');
+  fill.style.width = pct.toFixed(1) + '%';
+  fill.className = 'progress-fill' + (pct >= 100 ? ' over' : '');
+  document.getElementById('prog-label').textContent = Math.round(pct) + '%';
 }
 
-function flipCard() {
-  const inner = document.getElementById('fc-inner');
-  const nav = document.getElementById('fc-nav');
-  if (!deckFlipped) {
-    inner.classList.add('flipped');
-    nav.style.opacity = '1';
-    nav.style.pointerEvents = 'auto';
-    deckFlipped = true;
-  }
+function stopShift() {
+  const now = nowMinutes();
+  pendingStopMinutes = now;
+  const elapsed = now - state.activeShift.arrivalMinutes;
+  const delta = elapsed - state.workdayMinutes;
+  document.getElementById('modal-stop-msg').textContent =
+    `Worked ${minToHHMM(elapsed)} — that's ${delta >= 0 ? '+' : '−'}${minToHHMM(Math.abs(delta))} vs target. Balance will update.`;
+  openModal('modal-stop');
+}
+function confirmStop() {
+  closeModal('modal-stop');
+  const arr = state.activeShift.arrivalMinutes;
+  const dep = pendingStopMinutes;
+  const elapsed = dep - arr;
+  const delta = elapsed - state.workdayMinutes;
+  state.history.unshift({ date: state.activeShift.date, arrivalMinutes: arr, departMinutes: dep, deltaMinutes: delta });
+  state.surplusMinutes += delta;
+  state.activeShift = null;
+  save();
+  stopTicker();
+  hideActiveShift();
+  updateSurplusUI();
+  renderHistory();
 }
 
-function nextCard(correct) {
-  if (correct) sessionCorrect++;
-  deckIndex++;
-  renderFlashcard();
-}
-
-// ——— SOURCE TYPE ———
-function selectSourceType(type) {
-  currentSourceType = currentSourceType === type ? null : type;
-  document.querySelectorAll('.src-btn').forEach(b => {
-    b.classList.toggle('active', b.dataset.type === currentSourceType);
-  });
-}
-
-// ——— STATS VIEW ———
-function renderStatsView() {
-  const el = document.getElementById('stats-view-content');
-  const total = notes.length;
-  const withQ = notes.filter(f => f.question && f.question.trim()).length;
-  const withImg = notes.filter(f => f.image).length;
-  const withSrc = notes.filter(f => f.sourceType || f.sourceName).length;
-
-  // Tag counts
-  const tagCounts = {};
-  notes.forEach(f => (f.tags || []).forEach(t => { tagCounts[t] = (tagCounts[t] || 0) + 1; }));
-  const sortedTags = Object.entries(tagCounts).sort((a, b) => b[1] - a[1]);
-  const maxTag = sortedTags[0]?.[1] || 1;
-
-  // Source counts
-  const srcCounts = { website: 0, book: 0, paper: 0, other: 0 };
-  notes.forEach(f => { if (f.sourceType && srcCounts[f.sourceType] !== undefined) srcCounts[f.sourceType]++; });
-  const srcIcons = { website: '🌐', book: '📖', paper: '📄', other: '•' };
-  const maxSrc = Math.max(...Object.values(srcCounts), 1);
-
-  const tagBars = sortedTags.length ? sortedTags.map(([tag, count]) => {
-    const color = getTagColor(tag);
-    const pct = Math.round((count / maxTag) * 100);
-    return `<div class="tag-bar-row" onclick="filterTag('${tag}');showView('browse')">
-      <span class="tag-bar-label" style="color:${color}">#${esc(tag)}</span>
-      <div class="tag-bar-track">
-        <div class="tag-bar-fill" style="width:${pct}%;background:${color}"></div>
-      </div>
-      <span class="tag-bar-count">${count}</span>
-    </div>`;
-  }).join('') : '<p style="font-style:italic;color:#a89880;font-size:0.85rem">No tags yet.</p>';
-
-  const srcBars = Object.entries(srcCounts).map(([type, count]) => {
-    const pct = Math.round((count / maxSrc) * 100);
-    return `<div class="source-pie-row">
-      <span class="source-pie-icon">${srcIcons[type]}</span>
-      <span class="source-pie-label">${type}</span>
-      <div class="source-pie-track"><div class="source-pie-fill" style="width:${pct}%"></div></div>
-      <span class="source-pie-count">${count}</span>
-    </div>`;
+function renderHistory() {
+  const body = document.getElementById('history-body');
+  if (!state.history.length) { body.innerHTML = '<div class="empty-history">No logged shifts yet.</div>'; return; }
+  const rows = state.history.map((e, i) => {
+    const elapsed = e.departMinutes - e.arrivalMinutes;
+    const d = e.deltaMinutes;
+    const tagC = d > 0 ? 'tag-green' : d < 0 ? 'tag-red' : 'tag-amber';
+    return `<tr>
+      <td><span class="mono" style="color:var(--text2)">${formatDate(e.date)}</span></td>
+      <td class="mono">${minToHHMM(e.arrivalMinutes)}</td>
+      <td class="mono">${minToHHMM(e.departMinutes)}</td>
+      <td class="mono">${minToHHMM(elapsed)}</td>
+      <td><span class="tag ${tagC} mono">${signedHHMM(d)}</span></td>
+      <td><button class="del-btn" onclick="deleteEntry(${i})" title="Delete">✕</button></td>
+    </tr>`;
   }).join('');
-
-  el.innerHTML = `<div class="stats-view">
-    <h2>Your Knowledge Base</h2>
-    <div class="stats-grid">
-      <div class="stat-card"><div class="stat-num">${total}</div><div class="stat-label">Total notes</div></div>
-      <div class="stat-card"><div class="stat-num">${sortedTags.length}</div><div class="stat-label">Unique tags</div></div>
-      <div class="stat-card"><div class="stat-num">${withQ}</div><div class="stat-label">Flashcards</div></div>
-      <div class="stat-card"><div class="stat-num">${withImg}</div><div class="stat-label">With images</div></div>
-      <div class="stat-card"><div class="stat-num">${withSrc}</div><div class="stat-label">With sources</div></div>
-      <div class="stat-card"><div class="stat-num">${total ? Math.round((withQ/total)*100) : 0}%</div><div class="stat-label">Flashcard coverage</div></div>
-    </div>
-    <div class="stats-section-title">Tags by frequency</div>
-    <div class="tag-bar-list">${tagBars}</div>
-    <div class="stats-section-title">Sources by type</div>
-    <div class="source-pie-list">${srcBars}</div>
-  </div>`;
+  body.innerHTML = `<table class="history-table"><thead><tr>
+    <th>Date</th><th>In</th><th>Out</th><th>Worked</th><th>Δ Target</th><th></th>
+  </tr></thead><tbody>${rows}</tbody></table>`;
 }
 
-// ——— IMPORT / EXPORT ———
-function exportNotes() {
-  if (!notes.length) { showToast('Nothing to export yet!'); return; }
-  const data = JSON.stringify({ app: 'fieldnotes', version: 1, exported: Date.now(), notes }, null, 2);
-  const blob = new Blob([data], { type: 'application/json' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = `field-notes-${new Date().toISOString().slice(0,10)}.json`;
-  a.click();
-  URL.revokeObjectURL(url);
-  showToast(`Exported ${notes.length} note${notes.length !== 1 ? 's' : ''} ✓`);
+function deleteEntry(i) { pendingDeleteIndex = i; openModal('modal-delete'); }
+function confirmDelete() {
+  closeModal('modal-delete');
+  const e = state.history[pendingDeleteIndex];
+  state.surplusMinutes -= e.deltaMinutes;
+  state.history.splice(pendingDeleteIndex, 1);
+  save(); updateSurplusUI(); renderHistory();
 }
 
-function importNotes(input) {
-  const file = input.files[0];
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = e => {
-    try {
-      const data = JSON.parse(e.target.result);
-      // Accept both {notes:[...]} format and raw array
-      const incoming = Array.isArray(data) ? data : (data.notes || []);
-      if (!incoming.length) { showToast('No notes found in file.'); return; }
-
-      // Merge: skip notes with IDs we already have
-      const existingIds = new Set(notes.map(n => n.id));
-      const fresh = incoming.filter(n => n.id && !existingIds.has(n.id));
-      const dupes = incoming.length - fresh.length;
-
-      notes = [...notes, ...fresh];
-      save();
-      renderAll();
-
-      let msg = `Imported ${fresh.length} new note${fresh.length !== 1 ? 's' : ''}`;
-      if (dupes) msg += ` (${dupes} already existed)`;
-      showToast(msg + ' ✓');
-    } catch {
-      showToast('Could not read file — is it a valid Field Notes export?');
-    }
-    input.value = '';
-  };
-  reader.readAsText(file);
+function openEditSurplus() {
+  document.getElementById('surplus-current-label').textContent = state.surplusMinutes;
+  document.getElementById('surplus-input').value = state.surplusMinutes;
+  openModal('modal-surplus');
+}
+function saveSurplus() {
+  const v = parseInt(document.getElementById('surplus-input').value);
+  if (!isNaN(v)) { state.surplusMinutes = v; save(); updateSurplusUI(); if (state.activeShift) tick(); }
+  closeModal('modal-surplus');
 }
 
-// ——— TOAST ———
-let toastTimer;
-function showToast(msg) {
-  let t = document.getElementById('toast');
-  if (!t) {
-    t = document.createElement('div');
-    t.id = 'toast';
-    t.className = 'toast';
-    document.body.appendChild(t);
+
+function openLunchModal() {
+  document.getElementById('lunch-input').value = '';
+  openModal('modal-lunch');
+}
+function saveLunch() {
+  const v = parseInt(document.getElementById('lunch-input').value);
+  if (!isNaN(v) && v > 0) {
+    state.surplusMinutes -= v;
+    save();
+    updateSurplusUI();
+    if (state.activeShift) tick();
   }
-  t.textContent = msg;
-  t.classList.add('show');
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => t.classList.remove('show'), 3000);
+  closeModal('modal-lunch');
 }
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+document.querySelectorAll('.modal-overlay').forEach(o => {
+  o.addEventListener('click', e => { if (e.target === o) o.classList.remove('open'); });
+});
 
-// ——— INIT ———
-function renderAll() {
-  renderTagCloud();
-  renderCards();
-  // Keep deck in sync whenever notes change
-  const eligible = notes.filter(f => f.question && f.question.trim());
-  if (eligible.length !== deck.length) {
-    deck = eligible.sort(() => Math.random() - 0.5);
-    deckIndex = 0;
-    sessionCorrect = 0;
-    sessionTotal = deck.length;
-    deckFlipped = false;
-  }
-}
-
-renderAll();
-// Pre-build the deck so flashcard view works immediately
-deck = notes.filter(f => f.question && f.question.trim()).sort(() => Math.random() - 0.5);
-sessionTotal = deck.length;
+load();
+document.getElementById('today-date-label').textContent = todayFull();
+updateSurplusUI();
+renderHistory();
+if (state.activeShift) showActiveShift();
+document.getElementById('arrival-input').addEventListener('keydown', e => { if (e.key === 'Enter') startShift(); });
 </script>
 </body>
 </html>
